@@ -9,7 +9,7 @@ export function ServicePage({ service }: { service: Service }) {
   const imgs = servicePhotos[service.slug];
   return (
     <>
-      <section className="scheme-dark relative isolate flex h-[78svh] max-h-[960px] min-h-[480px] items-end overflow-hidden">
+      <section className="scheme-dark film-grain vignette relative isolate flex h-[78svh] max-h-[960px] min-h-[480px] items-end overflow-hidden">
         <div className="hero-parallax absolute inset-0 -z-20 overflow-hidden">
           <Image src={imgs.hero.src} alt={imgs.hero.alt} fill priority placeholder="blur" quality={85} sizes="100vw" className="hero-zoom object-cover" />
         </div>

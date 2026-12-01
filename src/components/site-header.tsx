@@ -8,7 +8,7 @@ import { ServicesMenu } from "./services-menu";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-page/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-page/85 backdrop-blur-md" style={{ viewTransitionName: "site-header" }}>
       <div className="wrap flex h-[72px] items-center justify-between gap-6 lg:h-20">
         <Link href="/" aria-label="Buks Shot It, home" className="shrink-0">
           <Image src="/brand/buks-wordmark-primary.svg" alt="Buks shot it." width={504} height={77} priority unoptimized className="h-5 w-auto lg:h-6" />

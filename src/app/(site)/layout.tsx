@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { MobileBookingBar } from "@/components/mobile-booking-bar";
 import { isProduction } from "@/content/site";
 import { ApertureCursor } from "@/components/aperture-cursor";
+import { ViewTransition } from "react";
 
 /** Public website: preview banner, header, footer and the mobile booking bar. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
@@ -14,7 +15,10 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         </div>
       )}
       <SiteHeader />
-      <main id="main" className="flex-1">{children}</main>
+      {/* Page changes dissolve like a film cut (see ::view-transition rules in globals.css). */}
+      <ViewTransition update="dissolve" default="none">
+        <main id="main" className="flex-1">{children}</main>
+      </ViewTransition>
       <SiteFooter />
       <MobileBookingBar />
       <ApertureCursor />

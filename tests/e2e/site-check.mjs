@@ -27,6 +27,11 @@ for (const [label, vp] of [["desktop", { width: 1440, height: 900 }], ["phone", 
     if (label === "desktop") {
       const expect404 = p === "/does-not-exist";
       check(`${p} returns ${expect404 ? 404 : 200}`, res.status() === (expect404 ? 404 : 200), String(res.status()));
+      // Let entrance animations (fades, title reveals) finish first: a half-faded label isn't its real contrast.
+      // Looping and scroll-driven animations never finish, so they're left out.
+      await page.evaluate(() => Promise.all(document.getAnimations()
+        .filter((x) => x.timeline === document.timeline && x.effect?.getComputedTiming().iterations !== Infinity)
+        .map((x) => x.finished.catch(() => {}))));
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       results.axe[p] = axe.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, target: v.nodes[0]?.target }));
       for (const a of await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href")))) {
@@ -157,6 +162,17 @@ check("Booking page preselects service and package from the link", (await page.l
   check("Payment page: hidden from search engines and never sent as a referrer", /noindex/.test(robots ?? "") && referrer === "no-referrer", `${robots} / ${referrer}`);
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   results.axe["/pay/[unknown]"] = axe.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, target: v.nodes[0]?.target }));
+}
+
+
+// Cinematic home: the moving slideshow can be paused (WCAG 2.2.2), and reel frames lead into the portfolio.
+{
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  const pause = page.getByRole("button", { name: "Pause slideshow" });
+  await pause.click();
+  check("Home slideshow can be paused", await page.getByRole("button", { name: "Play slideshow" }).isVisible());
+  const frames = page.locator('ul[aria-label="Recent photographs"] a[href^="/portfolio/"]');
+  check("Film reel frames link to portfolio galleries", (await frames.count()) >= 5);
 }
 
 await browser.close();
