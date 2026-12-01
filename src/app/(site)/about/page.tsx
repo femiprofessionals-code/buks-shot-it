@@ -19,7 +19,7 @@ export default function AboutPage() {
   return (
     <>
       <section className="wrap grid items-start gap-14 pb-24 pt-24 md:grid-cols-[5fr_7fr] md:gap-20">
-        <div className="flex aspect-[4/5] items-center justify-center border border-dashed border-bronze bg-raised p-8 text-center text-sm">
+        <div className="flex aspect-[4/5] items-center justify-center border border-dashed border-gild bg-card p-8 text-center text-sm">
           <Placeholder>a photograph of the photographer</Placeholder>
         </div>
         <div className="flex flex-col gap-6">
@@ -28,7 +28,7 @@ export default function AboutPage() {
           <p className="text-lg leading-[1.7]"><Placeholder>how you started, what you love to photograph, what clients can expect working with you</Placeholder></p>
         </div>
       </section>
-      <section className="border-y border-line bg-raised">
+      <section className="border-y border-line bg-card">
         <div className="wrap grid gap-12 py-24 md:grid-cols-[4fr_8fr] md:gap-16">
           <h2 className="text-[clamp(2.25rem,4.2vw,3.5rem)] leading-[1.06]">How I <em>work</em></h2>
           <ul className="grid gap-8 sm:grid-cols-2">

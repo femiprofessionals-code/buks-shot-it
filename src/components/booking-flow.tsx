@@ -42,18 +42,18 @@ const policies = [
 ];
 
 const optionCls = (on: boolean) =>
-  `flex w-full items-center justify-between gap-4 rounded-[2px] border bg-raised px-5 py-4 text-left text-base transition-colors ${
-    on ? "border-bronze bg-raised-2 shadow-[inset_0_0_0_1px_var(--color-bronze)]" : "border-line hover:border-field"
+  `flex w-full items-center justify-between gap-4 rounded-[2px] border bg-card px-5 py-4 text-left text-base transition-colors ${
+    on ? "border-accent bg-card-2 shadow-[inset_0_0_0_1px_var(--color-accent)]" : "border-line hover:border-field"
   }`;
 const input =
-  "h-12 w-full rounded-[2px] border bg-raised px-3.5 text-base text-ivory focus:border-ivory focus:outline-none focus:ring-1 focus:ring-ivory";
+  "h-12 w-full rounded-[2px] border bg-card px-3.5 text-base text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink";
 const stepHead = "flex items-baseline gap-4 font-display text-[clamp(1.75rem,3vw,2.25rem)] leading-tight";
 
 function Step({ n, title, id, children }: { n: number; title: string; id: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex scroll-mt-28 flex-col gap-5 border-t border-line pt-8">
       <h2 id={id} className={stepHead}>
-        <span aria-hidden="true" className="font-display text-xl italic text-bronze">0{n}</span>
+        <span aria-hidden="true" className="font-display text-xl italic text-gild">0{n}</span>
         {title}
       </h2>
       {children}
@@ -170,7 +170,7 @@ export function BookingFlow({ turnstileSiteKey }: { turnstileSiteKey: string }) 
     <div className="grid items-start gap-14 lg:grid-cols-[8fr_4fr]">
       <div className="flex flex-col gap-12">
         {!live ? (
-          <p role="status" className="border-l-2 border-caution bg-raised-2 px-4 py-3.5 text-[15px] text-caution">
+          <p role="status" className="border-l-2 border-caution bg-card-2 px-4 py-3.5 text-[15px] text-caution">
             Preview: the dates and times below aren&apos;t live yet, and requests can&apos;t be sent until the booking system is connected.
           </p>
         ) : null}
@@ -204,9 +204,9 @@ export function BookingFlow({ turnstileSiteKey }: { turnstileSiteKey: string }) 
             ))}
           </div>
           {pkg?.action === "ask" ? (
-            <div className="flex flex-col items-start gap-4 border-l-2 border-bronze bg-raised px-5 py-4">
+            <div className="flex flex-col items-start gap-4 border-l-2 border-gild bg-card px-5 py-4">
               <p className="text-fg-soft">Portrait sessions are arranged by message for now. Tell me what you have in mind and your preferred dates.</p>
-              <Link href={`/contact?topic=portraits&session=${encodeURIComponent(pkg.name)}`} className="text-ivory underline hover:text-bronze">
+              <Link href={`/contact?topic=portraits&session=${encodeURIComponent(pkg.name)}`} className="text-ink underline hover:text-gild">
                 Ask about a {pkg.name.toLowerCase()} session
               </Link>
             </div>
@@ -235,9 +235,9 @@ export function BookingFlow({ turnstileSiteKey }: { turnstileSiteKey: string }) 
           <div ref={dateRef}>
             <Step n={2} id="step-date" title="Date">
               <div className="flex items-center justify-between gap-4">
-                <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} disabled={month <= studioMonth()} className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong hover:border-ivory disabled:opacity-30" aria-label="Previous month">←</button>
+                <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} disabled={month <= studioMonth()} className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong hover:border-ink disabled:opacity-30" aria-label="Previous month">←</button>
                 <p className="font-display text-2xl" aria-live="polite">{fmtMonth(month)}</p>
-                <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} disabled={month >= shiftMonth(studioMonth(), 23)} className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong hover:border-ivory disabled:opacity-30" aria-label="Next month">→</button>
+                <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} disabled={month >= shiftMonth(studioMonth(), 23)} className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong hover:border-ink disabled:opacity-30" aria-label="Next month">→</button>
               </div>
               {monthError ? <p role="alert" className="text-danger">{monthError}</p> : null}
               <div aria-busy={loadingDays} className={`transition-opacity ${loadingDays ? "opacity-50" : ""}`}>
@@ -264,7 +264,7 @@ export function BookingFlow({ turnstileSiteKey }: { turnstileSiteKey: string }) 
                             reveal(timeRef.current);
                           }}
                           className={`tnum relative flex aspect-square w-full sm:aspect-auto sm:h-16 flex-col items-center justify-center rounded-[2px] border text-[15px] transition-colors ${
-                            chosen ? "border-bronze bg-bronze text-canvas" : open ? "border-line bg-raised hover:border-ivory" : "border-transparent text-muted/60 line-through decoration-muted/40"
+                            chosen ? "border-accent bg-accent text-on-accent" : open ? "border-line bg-card hover:border-ink" : "border-transparent text-muted/60 line-through decoration-muted/40"
                           }`}
                         >
                           {Number(d.slice(8))}
@@ -304,7 +304,7 @@ export function BookingFlow({ turnstileSiteKey }: { turnstileSiteKey: string }) 
                             setTime(t);
                             reveal(detailsRef.current);
                           }}
-                          className={`tnum h-11 rounded-[2px] border text-[15px] transition-colors ${t === time ? "border-bronze bg-bronze text-canvas" : "border-line bg-raised hover:border-ivory"}`}
+                          className={`tnum h-11 rounded-[2px] border text-[15px] transition-colors ${t === time ? "border-accent bg-accent text-on-accent" : "border-line bg-card hover:border-ink"}`}
                         >
                           {fmtTime(t)}
                         </button>
@@ -361,21 +361,21 @@ export function BookingFlow({ turnstileSiteKey }: { turnstileSiteKey: string }) 
                     <legend className="mb-2 text-sm font-medium">Add-ons you&apos;d like <span className="font-normal text-muted">(optional; confirmed with your total when I review your request)</span></legend>
                     {service.addons.map((a) => (
                       <label key={a.name} className="flex items-center gap-3 text-[15px]">
-                        <input type="checkbox" name="addons" value={a.name} defaultChecked={v.addons?.includes(a.name)} className="size-4 accent-bronze" />
+                        <input type="checkbox" name="addons" value={a.name} defaultChecked={v.addons?.includes(a.name)} className="size-4 accent-[var(--color-accent)]" />
                         <span>{a.name} <span className="text-muted">· {a.price}</span></span>
                       </label>
                     ))}
                   </fieldset>
                 ) : null}
 
-                <div className="flex flex-col gap-4 border border-line bg-raised p-6 sm:col-span-2">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-bronze">Booking policies</p>
+                <div className="flex flex-col gap-4 border border-line bg-card p-6 sm:col-span-2">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-gild">Booking policies</p>
                   <ul className="flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-fg-soft">
                     {policies.map((p) => <li key={p}>{p}</li>)}
                   </ul>
                   <label className="flex items-start gap-3 text-[15px]">
-                    <input type="checkbox" name="terms" defaultChecked={v.terms} required aria-invalid={err.terms ? true : undefined} aria-describedby={err.terms ? "terms-error" : undefined} className="mt-1 size-4 accent-bronze" />
-                    <span>I&apos;ve read the booking policies and the <Link href="/booking-terms" target="_blank" className="text-ivory underline hover:text-bronze">booking terms</Link>.</span>
+                    <input type="checkbox" name="terms" defaultChecked={v.terms} required aria-invalid={err.terms ? true : undefined} aria-describedby={err.terms ? "terms-error" : undefined} className="mt-1 size-4 accent-[var(--color-accent)]" />
+                    <span>I&apos;ve read the booking policies and the <Link href="/booking-terms" target="_blank" className="text-ink underline hover:text-gild">booking terms</Link>.</span>
                   </label>
                   {err.terms ? <p id="terms-error" className="text-sm text-danger">{err.terms}</p> : null}
                 </div>
@@ -389,7 +389,7 @@ export function BookingFlow({ turnstileSiteKey }: { turnstileSiteKey: string }) 
                       Online booking isn&apos;t connected yet, so this request wasn&apos;t sent. Please email {site.email} with your date and package.
                     </p>
                   ) : null}
-                  <button type="submit" disabled={sending} className="inline-flex h-12 items-center justify-center self-start rounded-[2px] bg-ivory px-8 text-[12px] font-medium uppercase tracking-[0.18em] text-canvas hover:bg-white disabled:opacity-60">
+                  <button type="submit" disabled={sending} className="inline-flex h-12 items-center justify-center self-start rounded-[2px] bg-accent px-8 text-[12px] font-medium uppercase tracking-[0.18em] text-on-accent hover:bg-accent-hover disabled:opacity-60">
                     {sending ? "Sending…" : pkg.action === "quote" ? "Send quote request" : "Send booking request"}
                   </button>
                   <p className="text-[13px] text-muted">Nothing is charged now. I review every request and reply by email.</p>
@@ -400,7 +400,7 @@ export function BookingFlow({ turnstileSiteKey }: { turnstileSiteKey: string }) 
         ) : null}
       </div>
 
-      <aside aria-label="Your request" className="border border-line bg-raised p-7 lg:sticky lg:top-28">
+      <aside aria-label="Your request" className="border border-line bg-card p-7 lg:sticky lg:top-28">
         <p className="label mb-5">Your request</p>
         <dl className="flex flex-col gap-3.5 text-[15px]">
           <div><dt className="text-xs uppercase tracking-[0.12em] text-muted">Service</dt><dd>{service.name}</dd></div>

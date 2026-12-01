@@ -17,7 +17,7 @@ export function PayButtons({ token, options, enabled }: { token: string; options
             type="submit"
             disabled={pending || !enabled}
             className={`inline-flex h-12 items-center justify-center self-start rounded-[2px] border px-7 text-[12px] font-medium uppercase tracking-[0.18em] disabled:opacity-50 ${
-              i === 0 ? "border-transparent bg-ivory text-canvas hover:bg-white" : "border-field text-ivory hover:border-ivory"
+              i === 0 ? "border-transparent bg-accent text-on-accent hover:bg-accent-hover" : "border-field text-ink hover:border-ink"
             }`}
           >
             {pending ? "Opening secure payment…" : o.label}

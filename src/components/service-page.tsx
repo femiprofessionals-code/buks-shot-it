@@ -9,11 +9,11 @@ export function ServicePage({ service }: { service: Service }) {
   const imgs = servicePhotos[service.slug];
   return (
     <>
-      <section className="relative isolate flex h-[78svh] max-h-[960px] min-h-[480px] items-end overflow-hidden">
+      <section className="scheme-dark relative isolate flex h-[78svh] max-h-[960px] min-h-[480px] items-end overflow-hidden">
         <div className="hero-parallax absolute inset-0 -z-20 overflow-hidden">
           <Image src={imgs.hero.src} alt={imgs.hero.alt} fill priority placeholder="blur" quality={85} sizes="100vw" className="hero-zoom object-cover" />
         </div>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-canvas)_0%,rgb(14_13_12/0.55)_30%,rgb(14_13_12/0)_62%)]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(14_13_12/0.92)_0%,rgb(14_13_12/0.55)_30%,rgb(14_13_12/0)_62%)]" />
         <div className="wrap flex flex-col gap-6 pb-14 md:pb-20">
           <p className="label-rule hero-in text-fg-soft">{service.name}</p>
           <h1 className="max-w-[16ch] text-[clamp(3rem,7vw,6.25rem)] leading-[0.98] tracking-[-0.015em]"><span className="line-mask"><span>{service.title}</span></span></h1>
@@ -23,7 +23,7 @@ export function ServicePage({ service }: { service: Service }) {
       <section className="wrap grid gap-10 py-20 md:grid-cols-[4fr_8fr] md:gap-16 md:py-28">
         <p className="label-rule">Overview</p>
         <div className="flex flex-col items-start gap-9">
-          <p className="font-display text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.35] text-ivory">{service.intro}</p>
+          <p className="font-display text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.35] text-ink">{service.intro}</p>
           <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
             <ButtonLink href={bookHref(service)}>{service.ctaLabel}</ButtonLink>
             <ArrowLink href="#packages">See packages</ArrowLink>
@@ -44,7 +44,7 @@ export function ServicePage({ service }: { service: Service }) {
             </p>
           </div>
           <PhotoStory photos={imgs.story} />
-          <ArrowLink href={`/portfolio/${service.slug}`}>See the full gallery</ArrowLink>
+          <ArrowLink href={`/portfolio/${service.slug}`} tone="accent">See the full gallery</ArrowLink>
         </div>
       </section>
 
@@ -55,7 +55,7 @@ export function ServicePage({ service }: { service: Service }) {
         </div>
       </section>
 
-      <section className="border-t border-line bg-raised">
+      <section className="border-t border-line bg-card">
         <div className="wrap grid gap-16 py-24 md:grid-cols-2 md:py-28">
           <div className="flex flex-col gap-7">
             <h2 className="text-[clamp(2rem,3.4vw,2.75rem)]">
@@ -65,7 +65,7 @@ export function ServicePage({ service }: { service: Service }) {
               {service.addons.map((a) => (
                 <div key={a.name} className="flex justify-between gap-4 border-b border-line py-4">
                   <dt className="text-fg-soft">{a.name}</dt>
-                  <dd className="tnum text-right text-ivory">{a.price}</dd>
+                  <dd className="tnum text-right text-ink">{a.price}</dd>
                 </div>
               ))}
             </dl>
@@ -77,7 +77,7 @@ export function ServicePage({ service }: { service: Service }) {
             <ul className="flex flex-col border-t border-line-strong text-base leading-relaxed">
               {service.goodToKnow.map((g) => (
                 <li key={g.lead} className="border-b border-line py-4 text-fg-soft">
-                  <strong className="font-medium text-ivory">{g.lead}</strong> {g.text}
+                  <strong className="font-medium text-ink">{g.lead}</strong> {g.text}
                 </li>
               ))}
             </ul>

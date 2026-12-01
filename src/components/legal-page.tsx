@@ -5,7 +5,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
   return (
     <article className="wrap max-w-[860px] pb-32 pt-24">
       {isProduction ? null : (
-        <p className="mb-10 border-l-2 border-bronze bg-raised px-4 py-3 text-sm">
+        <p className="mb-10 border-l-2 border-gild bg-card px-4 py-3 text-sm">
           Draft for legal review. Not legal advice. Must be reviewed by a local legal professional before launch.
         </p>
       )}

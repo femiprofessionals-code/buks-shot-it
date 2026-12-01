@@ -9,7 +9,7 @@ export default function HomePage() {
   return (
     <>
       {/* Full-screen opening photograph */}
-      <section className="relative isolate flex h-[calc(100svh-72px)] max-h-[1100px] min-h-[540px] items-end overflow-hidden lg:h-[calc(100svh-80px)]">
+      <section className="scheme-dark relative isolate flex h-[calc(100svh-72px)] max-h-[1100px] min-h-[540px] items-end overflow-hidden lg:h-[calc(100svh-80px)]">
         <div className="hero-parallax absolute inset-0 -z-20 overflow-hidden">
           <Image
             src={heroPhoto.src}
@@ -22,8 +22,8 @@ export default function HomePage() {
             className="hero-zoom object-cover object-[58%_45%]"
           />
         </div>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-canvas)_0%,rgb(14_13_12/0.55)_28%,rgb(14_13_12/0)_60%)]" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-canvas/60 via-transparent to-transparent md:block" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(14_13_12/0.92)_0%,rgb(14_13_12/0.55)_28%,rgb(14_13_12/0)_60%)]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-page/60 via-transparent to-transparent md:block" />
         <div className="wrap flex flex-col gap-7 pb-12 md:gap-8 md:pb-24">
           <p className="label-rule hero-in text-fg-soft">Wedding · Portrait · Event · Product</p>
           <h1 className="max-w-[12ch] text-[clamp(3.5rem,9vw,8.5rem)] leading-[0.95] tracking-[-0.02em]">
@@ -31,8 +31,8 @@ export default function HomePage() {
             <span className="line-mask"><em>considered.</em></span>
           </h1>
           <div className="hero-in flex flex-wrap items-center gap-x-10 gap-y-5 [animation-delay:240ms]">
+            <ButtonLink href="/book">Check your date</ButtonLink>
             <ButtonLink href="/portfolio" variant="onPhoto">View the work</ButtonLink>
-            <ArrowLink href="/book">Check your date</ArrowLink>
           </div>
         </div>
         <div aria-hidden="true" className="absolute bottom-10 right-4 hidden flex-col items-center gap-3 sm:right-8 md:flex lg:right-12">
@@ -45,7 +45,7 @@ export default function HomePage() {
       <section className="wrap grid gap-8 py-20 md:grid-cols-[4fr_8fr] md:gap-16 md:py-40">
         <p className="label-rule reveal">The approach</p>
         <div className="reveal flex flex-col gap-10">
-          <p className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.25] text-ivory">
+          <p className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.25] text-ink">
             Weddings, portraits, events and products, photographed for couples, families, professionals and growing brands.{" "}
             <span className="text-muted">
               I take no more than two sessions a day, so every one gets time to prepare, my full attention on the day, and time to
@@ -70,7 +70,7 @@ export default function HomePage() {
         <ul className="grid gap-[3px] sm:grid-cols-2">
           {serviceList.map((s, i) => (
             <li key={s.slug}>
-              <Link href={s.path} className="reveal-img group relative block aspect-[4/5] overflow-hidden bg-raised text-ivory no-underline sm:aspect-[4/3]">
+              <Link href={s.path} className="scheme-dark reveal-img group relative block aspect-[4/5] overflow-hidden bg-card text-ink no-underline sm:aspect-[4/3]">
                 <div className="parallax">
                   <Image
                     src={servicePhotos[s.slug].panel.src}
@@ -84,13 +84,13 @@ export default function HomePage() {
                 <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(14_13_12/0.88)_0%,rgb(14_13_12/0.35)_30%,rgb(14_13_12/0)_55%)]" />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-6 md:p-10">
                   <div className="flex flex-col gap-3">
-                    <span className="text-[12px] font-medium tracking-[0.22em] text-bronze">0{i + 1}</span>
+                    <span className="text-[12px] font-medium tracking-[0.22em] text-gild">0{i + 1}</span>
                     <h3 className="text-[clamp(2.25rem,4vw,3.5rem)] leading-none">{s.name}</h3>
                     <p className="max-w-[36ch] text-[15px] leading-relaxed text-fg-soft">{s.panelLine}</p>
                   </div>
                   <span
                     aria-hidden="true"
-                    className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ivory/50 transition-colors duration-300 group-hover:border-ivory group-hover:bg-ivory group-hover:text-canvas md:flex"
+                    className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ink/50 transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-page md:flex"
                   >
                     →
                   </span>
@@ -110,7 +110,7 @@ export default function HomePage() {
               Recent <em>work</em>
             </h2>
           </div>
-          <ArrowLink href="/portfolio" className="reveal">See the full portfolio</ArrowLink>
+          <ArrowLink href="/portfolio" tone="accent" className="reveal">See the full portfolio</ArrowLink>
         </div>
         <div className="grid grid-cols-2 gap-[3px] md:grid-cols-12">
           {[
@@ -120,7 +120,7 @@ export default function HomePage() {
             { p: photos.fireworks, c: "md:col-span-4 aspect-square", s: "(max-width: 768px) 50vw, 33vw" },
             { p: photos.familyCity, c: "col-span-2 md:col-span-4 aspect-[4/3] md:aspect-square", s: "(max-width: 768px) 100vw, 33vw" },
           ].map(({ p, c, s }) => (
-            <Link key={p.id} href={`/portfolio/${p.category}`} className={`reveal-img group relative block overflow-hidden bg-raised ${c}`}>
+            <Link key={p.id} href={`/portfolio/${p.category}`} className={`reveal-img group relative block overflow-hidden bg-card ${c}`}>
               <div className="parallax">
                 <Image
                   src={p.src}
@@ -139,7 +139,7 @@ export default function HomePage() {
       {/* About */}
       <section className="border-t border-line">
         <div className="wrap grid items-center gap-12 py-28 md:grid-cols-[5fr_7fr] md:gap-20 md:py-36">
-          <div className="reveal flex aspect-[4/5] items-center justify-center border border-dashed border-bronze/60 bg-raised p-8 text-center text-sm">
+          <div className="reveal flex aspect-[4/5] items-center justify-center border border-dashed border-gild/60 bg-card p-8 text-center text-sm">
             <Placeholder>a photograph of the photographer behind Buks Shot It</Placeholder>
           </div>
           <div className="reveal flex flex-col gap-7">
@@ -160,7 +160,7 @@ export default function HomePage() {
         <div className="parallax -z-20">
           <Image src={photos.coupleBench.src} alt="" fill placeholder="blur" sizes="100vw" className="object-cover opacity-30" />
         </div>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-canvas via-canvas/60 to-canvas" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-page via-page/60 to-page" />
         <div className="wrap reveal flex flex-col items-center gap-8 py-32 text-center md:py-44">
           <p className="label-rule">Two sessions a day, at most</p>
           <h2 className="text-[clamp(3rem,7vw,6rem)] leading-[1]">

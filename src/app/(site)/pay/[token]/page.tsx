@@ -61,7 +61,7 @@ async function Payment({ params, searchParams }: PageProps<"/pay/[token]">) {
         </div>
 
         {returned ? (
-          <p role="status" className="border-l-2 border-ok bg-raised-2 px-4 py-3.5 text-ok">
+          <p role="status" className="border-l-2 border-ok bg-card-2 px-4 py-3.5 text-ok">
             {confirmed && p.paid_cents > 0
               ? "Thank you. Your payment is received and your date is confirmed. A confirmation is on its way by email."
               : "Thank you. Your payment is being confirmed, which usually takes a few moments. You'll receive a confirmation by email; there's no need to pay again."}
@@ -71,7 +71,7 @@ async function Payment({ params, searchParams }: PageProps<"/pay/[token]">) {
         {options.length > 0 ? (
           <>
             {p.can_pay_retainer && p.hold_expires_at ? (
-              <p className="text-fg-soft">Your date is held until <strong className="font-medium text-ivory">{fmtDateTime(p.hold_expires_at)} ET</strong>. Pay the retainer before then to confirm it.</p>
+              <p className="text-fg-soft">Your date is held until <strong className="font-medium text-ink">{fmtDateTime(p.hold_expires_at)} ET</strong>. Pay the retainer before then to confirm it.</p>
             ) : null}
             <PayButtons token={token} options={options} enabled={paymentsConfigured()} />
             <ul className="flex list-disc flex-col gap-1.5 border-t border-line pl-5 pt-6 text-[15px] leading-relaxed text-fg-soft">
@@ -93,7 +93,7 @@ async function Payment({ params, searchParams }: PageProps<"/pay/[token]">) {
         ) : null}
       </div>
 
-      <aside aria-label="Booking summary" className="border border-line bg-raised p-7">
+      <aside aria-label="Booking summary" className="border border-line bg-card p-7">
         <p className="label mb-5">Your booking</p>
         <dl className="flex flex-col gap-3.5 text-[15px]">
           <div><dt className="text-xs uppercase tracking-[0.12em] text-muted">Session</dt><dd>{p.service_name}: {p.package_name}{p.quantity ? ` (${p.quantity} ${p.price_type === "hourly" ? "hours" : "images"})` : ""}</dd></div>

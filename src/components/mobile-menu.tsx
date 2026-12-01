@@ -12,7 +12,7 @@ export function MobileMenu() {
   return (
     <Suspense
       fallback={
-        <Link href="/portfolio" aria-label="Menu" className="-mr-2 flex h-11 w-11 items-center justify-center text-ivory lg:hidden">
+        <Link href="/portfolio" aria-label="Menu" className="-mr-2 flex h-11 w-11 items-center justify-center text-ink lg:hidden">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <path d="M3 9h18M3 15h18" />
           </svg>
@@ -58,7 +58,7 @@ function MobileMenuInner() {
       <button
         ref={openRef}
         type="button"
-        className="-mr-2 flex h-11 w-11 items-center justify-center text-ivory lg:hidden"
+        className="-mr-2 flex h-11 w-11 items-center justify-center text-ink lg:hidden"
         aria-label="Open menu"
         aria-expanded={open}
         aria-controls="mobile-menu"
@@ -83,11 +83,11 @@ function MobileMenuInner() {
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="fixed inset-0 z-50 flex flex-col bg-canvas text-ivory"
+              className="fixed inset-0 z-50 flex flex-col bg-page text-ink"
             >
               <div className="flex h-[72px] items-center justify-between border-b border-line px-4 sm:px-8">
                 <Image
-                  src="/brand/buks-wordmark-reverse.svg"
+                  src="/brand/buks-wordmark-primary.svg"
                   alt="Buks shot it."
                   width={504}
                   height={77}
@@ -122,7 +122,7 @@ function MobileMenuInner() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="block py-0.5 font-display text-[clamp(1.75rem,8vw,2.25rem)] leading-[1.2] text-ivory no-underline hover:text-bronze"
+                        className="block py-0.5 font-display text-[clamp(1.75rem,8vw,2.25rem)] leading-[1.2] text-ink no-underline hover:text-gild"
                       >
                         {item.label}
                       </Link>
@@ -133,7 +133,7 @@ function MobileMenuInner() {
               <div className="flex flex-col gap-4 border-t border-line px-4 pb-8 pt-6 sm:px-8">
                 <Link
                   href="/book"
-                  className="flex h-12 items-center justify-center rounded-[2px] bg-ivory text-[12px] font-medium uppercase tracking-[0.18em] text-canvas no-underline"
+                  className="flex h-12 items-center justify-center rounded-[2px] bg-accent text-[12px] font-medium uppercase tracking-[0.18em] text-on-accent no-underline hover:bg-accent-hover"
                 >
                   Check your date
                 </Link>

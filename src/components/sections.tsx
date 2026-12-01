@@ -18,11 +18,11 @@ export function PackageCards({ service }: { service: Service }) {
         return (
           <article
             key={p.id}
-            className={`relative flex flex-col gap-6 border bg-raised p-8 md:p-10 ${featured ? "border-bronze/70" : "border-line"}`}
+            className={`relative flex flex-col gap-6 border bg-card p-8 md:p-10 ${featured ? "border-gild/70" : "border-line"}`}
             aria-labelledby={`${p.id}-name`}
           >
             <h3 id={`${p.id}-name`} className="text-[30px] leading-tight">{p.name}</h3>
-            <p className="tnum font-display text-[44px] leading-none text-ivory">
+            <p className="tnum font-display text-[44px] leading-none text-ink">
               {p.priceType === "on_request" ? <span className="text-[24px]">Pricing on request</span> : packagePrice(p)}
             </p>
             <p className="min-h-12 text-[15px] leading-relaxed text-muted">{p.bestFor}</p>
@@ -31,13 +31,13 @@ export function PackageCards({ service }: { service: Service }) {
                 {p.facts.map((f) => (
                   <div key={f.label} className="flex justify-between gap-4 border-b border-line py-3">
                     <dt className="text-fg-soft">{f.label}</dt>
-                    <dd className="tnum text-right text-ivory">{f.value}</dd>
+                    <dd className="tnum text-right text-ink">{f.value}</dd>
                   </div>
                 ))}
                 {p.priceType !== "on_request" ? (
                   <div className="flex justify-between gap-4 border-b border-line py-3">
                     <dt className="text-fg-soft">Retainer to reserve</dt>
-                    <dd className="tnum text-right text-ivory">{retainerLabel(p)}</dd>
+                    <dd className="tnum text-right text-ink">{retainerLabel(p)}</dd>
                   </div>
                 ) : null}
               </dl>
@@ -69,9 +69,9 @@ export function Faq({ items }: { items: Service["faqs"] }) {
     <div className="border-t border-line-strong">
       {items.map((f, i) => (
         <details key={f.q} className="group border-b border-line" open={i === 0}>
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-[22px] leading-snug text-ivory marker:hidden hover:text-bronze">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-[22px] leading-snug text-ink marker:hidden hover:text-gild">
             {f.q}
-            <span aria-hidden="true" className="font-sans text-2xl font-light text-bronze transition-transform duration-300 group-open:rotate-45">+</span>
+            <span aria-hidden="true" className="font-sans text-2xl font-light text-gild transition-transform duration-300 group-open:rotate-45">+</span>
           </summary>
           <p className="max-w-[62ch] pb-6 text-base leading-relaxed text-fg-soft">
             {f.placeholder ? <Placeholder>{f.a}</Placeholder> : f.a}
@@ -87,8 +87,8 @@ export function BookingSteps() {
     <ol className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
       {bookingSteps.map((s, i) => (
         <li key={s.title} className="flex flex-col gap-4 border-t border-line-strong pt-6">
-          <span className="font-display text-5xl italic text-bronze" aria-hidden="true">0{i + 1}</span>
-          <h3 className="font-sans text-[18px] font-medium text-ivory">{s.title}</h3>
+          <span className="font-display text-5xl italic text-gild" aria-hidden="true">0{i + 1}</span>
+          <h3 className="font-sans text-[18px] font-medium text-ink">{s.title}</h3>
           <p className="text-[15px] leading-relaxed text-fg-soft">{s.text}</p>
         </li>
       ))}
@@ -104,7 +104,7 @@ export function PhotoStory({ photos }: { photos: Photo[] }) {
   return (
     <div className="grid grid-cols-1 gap-[3px] md:grid-cols-12">
       {photos.slice(0, 5).map((p, i) => (
-        <div key={`${p.id}-${i}`} className={`reveal-img relative overflow-hidden bg-raised ${spans[i]} ${heights[i]}`}>
+        <div key={`${p.id}-${i}`} className={`reveal-img relative overflow-hidden bg-card ${spans[i]} ${heights[i]}`}>
           <div className="parallax">
             <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes={sizes[i]} className="object-cover" />
           </div>
@@ -122,7 +122,7 @@ export function ClosingBand({ heading, body, href, label, image }: { heading: st
           <Image src={image.src} alt="" fill placeholder="blur" sizes="100vw" className="object-cover opacity-25" />
         </div>
       ) : null}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-canvas via-canvas/60 to-canvas" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-page via-page/60 to-page" />
       <div className="wrap reveal flex flex-col items-center gap-7 py-32 text-center md:py-40">
         <h2 className="max-w-[18ch] text-[clamp(2.75rem,6vw,5rem)] leading-[1.02]">{heading}</h2>
         <p className="max-w-[50ch] text-lg leading-relaxed text-fg-soft">{body}</p>

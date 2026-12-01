@@ -31,14 +31,14 @@ function MobileBookingBarInner() {
   if (!enabled) return null;
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/90 px-4 pt-3 backdrop-blur transition-transform duration-300 sm:hidden ${visible ? "translate-y-0" : "translate-y-full"}`}
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-page/90 px-4 pt-3 backdrop-blur transition-transform duration-300 sm:hidden ${visible ? "translate-y-0" : "translate-y-full"}`}
       style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
       aria-hidden={!visible}
     >
       <Link
         href="/book"
         tabIndex={visible ? 0 : -1}
-        className="flex h-12 items-center justify-center rounded-[2px] bg-ivory text-[12px] font-medium uppercase tracking-[0.18em] text-canvas no-underline"
+        className="flex h-12 items-center justify-center rounded-[2px] bg-accent text-[12px] font-medium uppercase tracking-[0.18em] text-on-accent no-underline hover:bg-accent-hover"
       >
         Check your date
       </Link>

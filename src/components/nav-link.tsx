@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 const base =
-  "relative py-2 no-underline transition-colors hover:text-ivory after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-bronze after:transition-transform after:duration-300";
+  "relative py-2 no-underline transition-colors hover:text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-gild after:transition-transform after:duration-300";
 
 /**
  * Navigation link that marks the current page for screen readers and sighted users.
@@ -33,7 +33,7 @@ function ActiveNavLink({ href, children, className = "" }: { href: string; child
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className={`${base} ${current ? "text-ivory after:scale-x-100" : "text-fg-soft after:scale-x-0 hover:after:scale-x-100"} ${className}`}
+      className={`${base} ${current ? "text-ink after:scale-x-100" : "text-fg-soft after:scale-x-0 hover:after:scale-x-100"} ${className}`}
     >
       {children}
     </Link>

@@ -18,18 +18,28 @@
   --color-error: #a23b2e;
   --color-info: #3b5d7a;
 
-  /* Public website, dark (approved 18 Nov 2026). Contrast on canvas: ivory 16.6:1, fg-soft 11.4:1, muted 6.4:1, bronze 5.9:1. */
-  --color-canvas: #0e0d0c;      /* page background */
-  --color-raised: #171513;      /* cards, panels */
-  --color-raised-2: #201d1a;    /* hover, nested surfaces */
-  --color-fg-soft: #cdc6ba;     /* body text */
-  --color-muted: #9b9387;       /* secondary text */
-  --color-line: #2c2824;        /* hairlines (decorative) */
-  --color-line-strong: #4a443d; /* rules under headings */
-  --color-field: #807870;       /* form field borders, 3:1 or more */
-  --color-danger: #f09682;      /* errors on dark */
-  --color-caution: #e2b56c;     /* warnings on dark */
-  --color-ok: #8fca9f;          /* success on dark */
+  /*
+   * Public website: warm stone theme (1 Dec 2026). Mid-tone, never bright white.
+   * Contrast on page: ink 12.7:1, fg-soft 8.7:1, muted 5.0:1, gild 4.6:1, accent 4.6:1, field 3.2:1.
+   * The accent (sienna) is kept for the actions that matter: booking and the galleries.
+   * Areas around photographs use .scheme-dark, which redefines these same names.
+   */
+  --color-page: #e4ddd2;        /* page background */
+  --color-card: #ece6dd;        /* cards, panels */
+  --color-card-2: #f3eee6;      /* selected and nested surfaces */
+  --color-ink: #1e1b18;         /* headings and main text */
+  --color-fg-soft: #3d3731;     /* body text */
+  --color-muted: #625a50;       /* secondary text */
+  --color-line: #cdc2b3;        /* hairlines (decorative) */
+  --color-line-strong: #a3968a; /* rules under headings */
+  --color-field: #7a6e62;       /* form field borders, 3:1 or more */
+  --color-gild: #7a5c38;        /* antique gold: italic accents, labels, rules */
+  --color-accent: #9a4a24;      /* sienna: booking and gallery actions */
+  --color-accent-hover: #82391a;
+  --color-on-accent: #fbf7f1;   /* text on the accent (5.8:1) */
+  --color-danger: #a23b2e;
+  --color-caution: #7f5210;
+  --color-ok: #3a6448;
 
   --font-display: var(--font-ibarra), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
@@ -43,7 +53,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-canvas text-ivory font-sans antialiased;
+    @apply bg-page text-ink font-sans antialiased;
     font-size: 1.0625rem;
     line-height: 1.65;
   }
@@ -54,19 +64,19 @@
   }
   /* Italic accent inside display headings: "Every frame, <em>considered.</em>" */
   :is(h1, h2, h3) em {
-    @apply font-normal italic text-bronze;
+    @apply font-normal italic text-gild;
   }
   a {
-    @apply text-bronze;
+    @apply text-gild;
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
   }
   :focus-visible {
-    outline: 2px solid var(--color-bronze);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
   ::selection {
-    @apply bg-bronze text-canvas;
+    @apply bg-accent text-on-accent;
   }
 }
 
@@ -84,7 +94,7 @@
   }
   .label-rule::before {
     content: "";
-    @apply block h-px w-6 shrink-0 bg-bronze sm:w-10;
+    @apply block h-px w-6 shrink-0 bg-gild sm:w-10;
   }
   /* Admin and other light screens. */
   .light-scope {
@@ -107,7 +117,45 @@
 }
 
 html {
+  color-scheme: light;
+}
+
+/* Dark frame for photographs (hero, service panels, viewer, footer): same names, dark values. */
+.scheme-dark {
+  --color-page: #0e0d0c;
+  --color-card: #171513;
+  --color-card-2: #201d1a;
+  --color-ink: #f5f1ea;
+  --color-fg-soft: #cdc6ba;
+  --color-muted: #a39b8f;
+  --color-line: #2c2824;
+  --color-line-strong: #4a443d;
+  --color-field: #807870;
+  --color-gild: #a88962;
+  --color-accent: #d9875a;
+  --color-accent-hover: #e49b72;
+  --color-on-accent: #1e1b18;
+  --color-danger: #f09682;
+  --color-caution: #e2b56c;
+  --color-ok: #8fca9f;
   color-scheme: dark;
+  color: var(--color-ink);
+}
+/* Warm deep brown for the footer: grounded, softer than black. */
+.scheme-deep {
+  --color-page: #2b2622;
+  --color-card: #342e29;
+  --color-ink: #f5f1ea;
+  --color-fg-soft: #d6cec2;
+  --color-muted: #b0a698;
+  --color-line: #463e36;
+  --color-line-strong: #5c5248;
+  --color-gild: #c2a47b;
+  --color-accent: #e09669;
+  --color-accent-hover: #e9a97f;
+  --color-on-accent: #1e1b18;
+  color-scheme: dark;
+  color: var(--color-ink);
 }
 
 /* Aperture cursor (mouse and trackpad only; see aperture-cursor.tsx). The normal cursor stays on text fields. */

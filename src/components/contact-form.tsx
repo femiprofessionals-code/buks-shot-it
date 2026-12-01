@@ -16,7 +16,7 @@ const topics = [
 ] as const;
 
 const input =
-  "h-12 w-full rounded-[2px] border bg-raised px-3.5 text-base text-ivory focus:border-ivory focus:outline-none focus:ring-1 focus:ring-ivory";
+  "h-12 w-full rounded-[2px] border bg-card px-3.5 text-base text-ink focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink";
 
 export function ContactForm({ turnstileSiteKey = "" }: { turnstileSiteKey?: string }) {
   const params = useSearchParams();
@@ -80,7 +80,7 @@ export function ContactForm({ turnstileSiteKey = "" }: { turnstileSiteKey?: stri
       </div>
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
         <div className="sm:col-span-2"><Turnstile siteKey={turnstileSiteKey} /></div>
-        <button type="submit" disabled={pending} className="inline-flex h-12 items-center rounded-[2px] bg-ivory px-7 text-[12px] font-medium uppercase tracking-[0.18em] text-canvas hover:bg-white disabled:opacity-60">
+        <button type="submit" disabled={pending} className="inline-flex h-12 items-center rounded-[2px] bg-accent px-7 text-[12px] font-medium uppercase tracking-[0.18em] text-on-accent hover:bg-accent-hover disabled:opacity-60">
           {pending ? "Sending…" : "Send message"}
         </button>
         <p role="status" aria-live="polite" className="text-sm">

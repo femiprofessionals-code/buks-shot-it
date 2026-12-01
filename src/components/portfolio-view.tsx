@@ -28,7 +28,7 @@ export function CategoryNav({ current }: { current: ServiceSlug | "all" | null }
           href={f.href}
           aria-current={f.key === current ? "page" : undefined}
           className={`-mb-px flex h-12 items-center border-b text-[12px] font-medium uppercase tracking-[0.2em] no-underline transition-colors ${
-            f.key === current ? "border-bronze text-ivory" : "border-transparent text-muted hover:text-ivory"
+            f.key === current ? "border-gild text-ink" : "border-transparent text-muted hover:text-ink"
           }`}
         >
           {f.label}
@@ -43,14 +43,14 @@ function GalleryCards({ galleries }: { galleries: PublicGallery[] }) {
     <ul className="grid gap-x-[3px] gap-y-14 sm:grid-cols-2">
       {galleries.map((g) => (
         <li key={g.slug}>
-          <Link href={`/portfolio/${g.slug}`} className="reveal group flex flex-col gap-4 text-ivory no-underline">
-            <div className="relative aspect-[4/3] overflow-hidden bg-raised">
+          <Link href={`/portfolio/${g.slug}`} className="reveal group flex flex-col gap-4 text-ink no-underline">
+            <div className="relative aspect-[4/3] overflow-hidden bg-card">
               {/* eslint-disable-next-line @next/next/no-img-element -- pre-generated sizes */}
               <img src={g.cover.src} srcSet={g.cover.srcSet} sizes="(max-width: 640px) 100vw, 50vw" alt={g.cover.alt} width={g.cover.width} height={g.cover.height} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
             </div>
             <div className="flex flex-col gap-1.5 px-1">
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-bronze">{nameOf(g.category)}</p>
-              <h2 className="text-[32px] leading-tight group-hover:text-bronze">{g.title}</h2>
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-gild">{nameOf(g.category)}</p>
+              <h2 className="text-[32px] leading-tight group-hover:text-gild">{g.title}</h2>
               <p className="text-sm text-muted">{g.photos.length} photographs</p>
             </div>
           </Link>
@@ -103,7 +103,7 @@ export async function GalleryView({ slug }: { slug: string }) {
   return (
     <>
       <section className="wrap flex flex-col gap-7 pb-14 pt-20 md:pt-28">
-        <p className="label-rule"><Link href={`/portfolio/${g.category}`} className="text-muted no-underline hover:text-bronze">{nameOf(g.category)}</Link></p>
+        <p className="label-rule"><Link href={`/portfolio/${g.category}`} className="text-muted no-underline hover:text-gild">{nameOf(g.category)}</Link></p>
         <h1 className="text-[clamp(3rem,7vw,6rem)] leading-[1] tracking-[-0.015em]">{g.title}</h1>
         {g.description ? <p className="max-w-[60ch] text-[19px] leading-relaxed text-fg-soft">{g.description}</p> : null}
         <p className="text-[12px] uppercase tracking-[0.2em] text-muted">{g.photos.length} photographs</p>

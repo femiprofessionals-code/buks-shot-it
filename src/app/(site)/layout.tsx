@@ -9,7 +9,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       {isProduction ? null : (
-        <div className="border-b border-line bg-canvas px-4 py-2 text-center text-[11px] tracking-[0.04em] text-muted">
+        <div className="border-b border-line bg-page px-4 py-2 text-center text-[11px] tracking-[0.04em] text-muted">
           Preview site · photographs are temporary stock images · not yet open for bookings
         </div>
       )}

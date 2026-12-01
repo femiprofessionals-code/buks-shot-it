@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <section className="flex min-h-[70vh] items-center justify-center px-4 py-20">
-      <div className="flex w-full max-w-[440px] flex-col gap-5 border border-line bg-raised p-10">
+      <div className="flex w-full max-w-[440px] flex-col gap-5 border border-line bg-card p-10">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#171717" strokeWidth="1.5" aria-hidden="true">
           <rect x="5" y="10.5" width="14" height="10" />
           <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
@@ -21,7 +21,7 @@ export default function GalleryPage() {
         </p>
         <div className="flex flex-col gap-2">
           <label htmlFor="g-email" className="text-sm font-medium">Email address</label>
-          <input id="g-email" type="email" autoComplete="email" disabled className="h-12 rounded-[2px] border border-field bg-raised px-3.5" />
+          <input id="g-email" type="email" autoComplete="email" disabled className="h-12 rounded-[2px] border border-field bg-card px-3.5" />
         </div>
         <button type="button" disabled className="h-12 rounded-[2px] bg-line-strong text-[13px] font-medium uppercase tracking-[0.12em] text-muted">
           Email me a sign-in link

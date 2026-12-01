@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 const th = "border-b border-line-strong pb-3 pr-4 text-left text-xs font-medium uppercase tracking-[0.12em] text-muted";
 const td = "border-b border-line py-4 pr-4 align-top";
-const price = "tnum font-display text-[24px] text-ivory";
+const price = "tnum font-display text-[24px] text-ink";
 
 function Block({ id, title, note, children }: { id: string; title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -40,7 +40,7 @@ export default function PricingPage() {
         </p>
         <nav aria-label="Jump to" className="mt-3 flex flex-wrap gap-2.5 text-sm">
           {[["weddings", "Weddings"], ["portraits", "Portraits"], ["events", "Events"], ["products", "Products"], ["addons", "Add-ons"], ["payment", "Payment"]].map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="rounded-[2px] border border-line-strong px-4 py-2.5 text-[11px] uppercase tracking-[0.18em] text-fg-soft no-underline hover:border-ivory hover:text-ivory">
+            <a key={id} href={`#${id}`} className="rounded-[2px] border border-line-strong px-4 py-2.5 text-[11px] uppercase tracking-[0.18em] text-fg-soft no-underline hover:border-ink hover:text-ink">
               {label}
             </a>
           ))}
@@ -67,7 +67,7 @@ export default function PricingPage() {
         </Block>
 
         <Block id="portraits" title="Portraits" note="Delivery in 1–2 weeks">
-          <div className="flex flex-col gap-2 border border-dashed border-bronze bg-raised p-7">
+          <div className="flex flex-col gap-2 border border-dashed border-gild bg-card p-7">
             <p>Individual, couples, family and headshot sessions.</p>
             <p className="text-sm"><Placeholder>portrait packages and prices</Placeholder></p>
           </div>
@@ -114,7 +114,7 @@ export default function PricingPage() {
           </table>
         </Block>
 
-        <section id="payment" aria-labelledby="payment-h" className="grid scroll-mt-8 gap-14 border border-line bg-raised p-7 md:grid-cols-2 md:p-14">
+        <section id="payment" aria-labelledby="payment-h" className="grid scroll-mt-8 gap-14 border border-line bg-card p-7 md:grid-cols-2 md:p-14">
           <div className="flex flex-col gap-5">
             <h2 id="payment-h" className="text-4xl">How payment works</h2>
             <ol className="flex list-decimal flex-col gap-3 pl-5 text-base leading-relaxed">

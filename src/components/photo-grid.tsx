@@ -59,7 +59,7 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
                 }}
                 type="button"
                 onClick={() => setIndex(i)}
-                className="group relative block w-full cursor-zoom-in overflow-hidden bg-raised"
+                className="group relative block w-full cursor-zoom-in overflow-hidden bg-card"
                 style={{ aspectRatio: aspect }}
                 aria-label={`View larger: ${p.alt}`}
               >
@@ -81,7 +81,7 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
                   <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes={wide ? "100vw" : "(max-width: 768px) 100vw, 50vw"} className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
                 )}
                 {p.label ? (
-                  <span className="absolute bottom-0 left-0 p-5 text-[11px] font-medium uppercase tracking-[0.22em] text-ivory opacity-0 transition-opacity duration-500 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)] group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span className="absolute bottom-0 left-0 p-5 text-[11px] font-medium uppercase tracking-[0.22em] text-ink opacity-0 transition-opacity duration-500 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)] group-hover:opacity-100 group-focus-visible:opacity-100">
                     {p.label}
                   </span>
                 ) : null}
@@ -96,7 +96,7 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
           role="dialog"
           aria-modal="true"
           aria-label="Photograph viewer"
-          className="fixed inset-0 z-50 flex flex-col bg-canvas text-ivory"
+          className="scheme-dark fixed inset-0 z-50 flex flex-col bg-page text-ink"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (touchX.current === null) return;
@@ -122,11 +122,11 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
             </p>
             <div className="flex gap-2">
               {["Previous", "Next"].map((label) => (
-                <button key={label} type="button" onClick={() => step(label === "Next" ? 1 : -1)} className="h-11 rounded-[2px] border border-line-strong px-4 text-[11px] uppercase tracking-[0.18em] hover:border-ivory">
+                <button key={label} type="button" onClick={() => step(label === "Next" ? 1 : -1)} className="h-11 rounded-[2px] border border-line-strong px-4 text-[11px] uppercase tracking-[0.18em] hover:border-ink">
                   {label}
                 </button>
               ))}
-              <button ref={closeRef} type="button" onClick={close} className="h-11 rounded-[2px] border border-line-strong px-4 text-[11px] uppercase tracking-[0.18em] hover:border-ivory">
+              <button ref={closeRef} type="button" onClick={close} className="h-11 rounded-[2px] border border-line-strong px-4 text-[11px] uppercase tracking-[0.18em] hover:border-ink">
                 Close
               </button>
             </div>

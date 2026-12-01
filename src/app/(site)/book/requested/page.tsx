@@ -10,7 +10,7 @@ async function Reference({ searchParams }: { searchParams: PageProps<"/book/requ
   const value = typeof ref === "string" && /^[A-Z0-9]{6,12}$/.test(ref) ? ref : null;
   return value ? (
     <p className="text-lg text-fg-soft">
-      Your reference is <strong className="tnum font-medium tracking-[0.12em] text-ivory">{value}</strong>. Keep it handy if you need to get in touch.
+      Your reference is <strong className="tnum font-medium tracking-[0.12em] text-ink">{value}</strong>. Keep it handy if you need to get in touch.
     </p>
   ) : null;
 }
@@ -32,7 +32,7 @@ export default function RequestedPage(props: PageProps<"/book/requested">) {
           ["Your date is confirmed", "Once the retainer is paid, you receive a confirmation by email. The balance is due before your photographs are delivered."],
         ].map(([t, d], i) => (
           <li key={t} className="grid grid-cols-[3rem_1fr] gap-2">
-            <span aria-hidden="true" className="font-display text-3xl italic text-bronze">0{i + 1}</span>
+            <span aria-hidden="true" className="font-display text-3xl italic text-gild">0{i + 1}</span>
             <div className="flex flex-col gap-1.5">
               <h2 className="font-sans text-lg font-medium">{t}</h2>
               <p className="text-fg-soft">{d}</p>

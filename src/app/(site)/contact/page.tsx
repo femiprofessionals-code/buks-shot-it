@@ -28,7 +28,7 @@ export default function ContactPage() {
         </dl>
         <p className="text-sm text-muted">Travel outside the DMV is quoted separately.</p>
       </div>
-      <div className="border border-line bg-raised p-6 sm:p-12">
+      <div className="border border-line bg-card p-6 sm:p-12">
         <Suspense fallback={<p className="text-muted">Loading the form…</p>}>
           <ContactForm turnstileSiteKey={env.turnstileSiteKey} />
         </Suspense>

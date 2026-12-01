@@ -170,7 +170,7 @@ export function ApertureCursor() {
           View
         </span>
       </div>
-      <div ref={dot} className="absolute left-0 top-0 h-1.5 w-1.5 rounded-full bg-ivory opacity-0 shadow-[0_0_0_1px_rgb(14_13_12/0.6)] transition-[opacity] duration-200" />
+      <div ref={dot} className="absolute left-0 top-0 h-1.5 w-1.5 rounded-full bg-[#f5f1ea] opacity-0 shadow-[0_0_0_1px_rgb(14_13_12/0.6)] transition-[opacity] duration-200" />
     </div>
   );
 }
