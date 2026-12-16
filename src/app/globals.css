@@ -379,3 +379,32 @@ html.aperture-cursor select {
   .site-menu li:nth-child(3) .menu-item { animation-delay: 100ms; }
   .site-menu li:nth-child(4) .menu-item { animation-delay: 150ms; }
 }
+
+/*
+ * Gallery wall (16 Dec 2026).
+ * One gentle, warm grade across every photograph so the wall reads as one body of work;
+ * the photograph under the pointer returns to full colour while the others dim.
+ */
+.wall img {
+  filter: saturate(0.82) contrast(1.04) brightness(0.97) sepia(0.07);
+  transition: filter 0.7s ease, opacity 0.7s ease, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.wall .tile:hover img,
+.wall .tile:focus-within img {
+  filter: none;
+}
+@media (hover: hover) {
+  .wall:has(.tile:hover) .tile:not(:hover) img {
+    filter: grayscale(0.55) brightness(0.62) contrast(1.05);
+  }
+}
+@keyframes tile-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tile-in {
+    animation: tile-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+  }
+}

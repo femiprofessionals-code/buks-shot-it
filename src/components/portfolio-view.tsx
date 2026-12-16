@@ -34,19 +34,22 @@ export function CategoryNav({ current, allHref = "/portfolio" }: { current: Serv
  * The gallery wall: square photographs edge to edge, the page's main content.
  * Live: published portfolio photographs, featured first. Before then: the preview images.
  */
-export async function GalleryWall({ category, title, allHref }: { category: ServiceSlug | "all"; title: React.ReactNode; allHref?: string }) {
+export async function GalleryWall({ category, title, heading, allHref }: { category: ServiceSlug | "all"; title: string; heading: React.ReactNode; allHref?: string }) {
   const live = await getPublicPortfolio();
   const photos: GridPhoto[] = live
     ? live
         .filter((g) => category === "all" || g.category === category)
         .flatMap((g) => g.photos)
         .sort((a, b) => Number(b.featured) - Number(a.featured))
-        .map((p) => ({ kind: "remote" as const, id: p.id, src: p.src, srcSet: p.srcSet, largest: p.largest, width: p.width, height: p.height, blur: p.blur, alt: p.alt, label: nameOf(p.category) }))
+        .map((p) => ({ kind: "remote" as const, id: p.id, src: p.src, srcSet: p.srcSet, largest: p.largest, width: p.width, height: p.height, blur: p.blur, alt: p.alt, label: nameOf(p.category), featured: p.featured }))
     : (category === "all" ? portfolioPhotos : portfolioPhotos.filter((p) => p.category === category)).map((p) => ({ id: p.id, src: p.src, alt: p.alt, label: nameOf(p.category) }));
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 pb-3 pt-2 sm:px-6 lg:px-8">
-        <h1 className="font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-ink">{title}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 px-4 pb-5 pt-6 sm:px-6 md:pt-10 lg:px-8">
+        <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-none">
+          <span className="sr-only">{title}: </span>
+          <span aria-hidden="true">{heading}</span>
+        </h1>
         <CategoryNav current={category} allHref={allHref} />
       </div>
       {photos.length > 0 ? <PhotoGrid photos={photos} layout="wall" /> : <p className="px-4 py-24 text-center text-muted">New photographs are on their way.</p>}
@@ -90,7 +93,13 @@ function GalleryCards({ galleries }: { galleries: PublicGallery[] }) {
 }
 
 export async function PortfolioView({ category }: { category: ServiceSlug | "all" }) {
-  return <GalleryWall category={category} title={category === "all" ? "Portfolio" : nameOf(category)} />;
+  return (
+    <GalleryWall
+      category={category}
+      title={category === "all" ? "Portfolio" : `${nameOf(category)} portfolio`}
+      heading={category === "all" ? <>Selected <em>work</em></> : <em>{nameOf(category)}</em>}
+    />
+  );
 }
 
 export async function GalleryView({ slug }: { slug: string }) {

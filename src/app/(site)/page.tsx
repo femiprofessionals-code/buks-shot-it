@@ -5,5 +5,5 @@ import { GalleryWall } from "@/components/portfolio-view";
  * contact live in the menu; booking stays one tap away in the header and below the photographs.
  */
 export default function HomePage() {
-  return <GalleryWall category="all" allHref="/" title="Wedding, portrait, event and product photography" />;
+  return <GalleryWall category="all" allHref="/" title="Buks Shot It: wedding, portrait, event and product photography" heading={<>Selected <em>work</em></>} />;
 }

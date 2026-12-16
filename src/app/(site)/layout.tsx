@@ -10,9 +10,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       {isProduction ? null : (
-        <div className="border-b border-line bg-page px-4 py-2 text-center text-[11px] tracking-[0.04em] text-muted">
-          Preview site · photographs are temporary stock images · not yet open for bookings
-        </div>
+        <p className="pointer-events-none fixed bottom-3 left-3 z-30 rounded-full bg-ink/80 px-3 py-1 text-[10px] tracking-[0.04em] text-page backdrop-blur sm:text-[11px]">
+          Preview<span className="hidden sm:inline"> · temporary stock photographs · not yet open for bookings</span><span className="sm:hidden"> · stock photos</span>
+        </p>
       )}
       <SiteHeader />
       {/* Page changes dissolve like a film cut (see ::view-transition rules in globals.css). */}

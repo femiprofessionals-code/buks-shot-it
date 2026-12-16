@@ -4,8 +4,40 @@ import Image, { type StaticImageData } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type GridPhoto =
-  | { kind?: "static"; id: string; src: StaticImageData; alt: string; label: string }
-  | { kind: "remote"; id: string; src: string; srcSet: string; largest: string; width: number; height: number; blur: string | null; alt: string; label: string };
+  | { kind?: "static"; id: string; src: StaticImageData; alt: string; label: string; featured?: boolean }
+  | { kind: "remote"; id: string; src: string; srcSet: string; largest: string; width: number; height: number; blur: string | null; alt: string; label: string; featured?: boolean };
+
+/**
+ * Plans the wall so every row is complete. Some photographs take a double-size square
+ * (4 cells instead of 1), about one per 8, spread evenly; featured photographs take those
+ * places first. Their number and the column counts (up to 4 on large screens, 3 on tablets,
+ * 2 on phones) are chosen so the cells divide evenly.
+ */
+function planWall(photos: GridPhoto[]): { big: Map<number, number>; md: 2 | 3; xl: 2 | 3 | 4 } {
+  const n = photos.length;
+  const ideal = Math.max(0, Math.round(n / 8));
+  const fits = (cells: number) =>
+    cells % 12 === 0 ? 0 : cells % 4 === 0 && cells % 2 === 0 ? 4 : cells % 6 === 0 ? 6 : cells % 2 === 0 ? 20 : 50;
+  let count = 0;
+  let best = Infinity;
+  for (let b = 0; b <= Math.floor(n / 4); b++) {
+    const score = fits(n + 3 * b) + Math.abs(b - ideal) * 2;
+    if (score < best) [best, count] = [score, b];
+  }
+  const cells = n + 3 * count;
+  const xl = cells % 4 === 0 ? 4 : cells % 3 === 0 ? 3 : 2;
+  const md = cells % 3 === 0 ? 3 : 2;
+  const featured = photos.map((p, i) => (p.featured ? i : -1)).filter((i) => i >= 0);
+  const evenly = Array.from({ length: count }, (_, k) => Math.round((k * n) / Math.max(count, 1)));
+  const picks = [...new Set([...featured, ...evenly])].slice(0, count).sort((a, b) => a - b);
+  return { big: new Map(picks.map((i, k) => [i, k])), md, xl };
+}
+
+const MD_COLS = { 2: "md:grid-cols-2", 3: "md:grid-cols-3" } as const;
+const XL_COLS = { 2: "xl:grid-cols-2", 3: "xl:grid-cols-3", 4: "xl:grid-cols-4" } as const;
+/** Large squares alternate sides: the right-hand ones start one double column from the end. */
+const MD_RIGHT = { 2: "", 3: "md:col-start-2" } as const;
+const XL_RIGHT = { 2: "", 3: "xl:col-start-2", 4: "xl:col-start-3" } as const;
 
 /**
  * Photo grid with an accessible full-screen viewer (keyboard, swipe, focus return).
@@ -45,10 +77,12 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
   }, [index, close, step]);
 
   const current = index === null ? null : photos[index];
+  const plan = wall ? planWall(photos) : { big: new Map<number, number>(), md: 3 as const, xl: 4 as const };
+  const big = plan.big;
 
   return (
     <>
-      <ul className={wall ? "grid grid-cols-2 md:grid-cols-3" : "grid grid-cols-1 gap-[3px] md:grid-cols-2"}>
+      <ul className={wall ? `wall grid grid-cols-2 [grid-auto-flow:dense] ${MD_COLS[plan.md]} ${XL_COLS[plan.xl]}` : "grid grid-cols-1 gap-[3px] md:grid-cols-2"}>
         {photos.map((p, i) => {
           const w = p.kind === "remote" ? p.width : p.src.width;
           const h = p.kind === "remote" ? p.height : p.src.height;
@@ -56,17 +90,28 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
           // Rhythm: a wide photograph across the full width, then two side by side.
           const wide = !wall && i % 3 === 0 && ratio >= 1.2;
           const aspect = wall ? 1 : wide ? Math.max(ratio, 1.6) : Math.min(Math.max(ratio, 0.8), 1.5);
-          const sizes = wall ? "(max-width: 768px) 50vw, 34vw" : wide ? "100vw" : "(max-width: 768px) 100vw, 50vw";
+          const bigK = big.get(i);
+          const sizes = wall
+            ? bigK !== undefined
+              ? "(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 50vw"
+              : "(max-width: 768px) 50vw, (max-width: 1280px) 34vw, 25vw"
+            : wide
+              ? "100vw"
+              : "(max-width: 768px) 100vw, 50vw";
+          // The first screen fades in one by one; the rest reveal as they scroll into view.
+          const wallCls = wall
+            ? `tile relative aspect-square ${i < 12 ? "tile-in" : "reveal-img"} ${bigK !== undefined ? `col-span-2 row-span-2 ${bigK % 2 ? `${MD_RIGHT[plan.md]} ${XL_RIGHT[plan.xl]}` : ""}` : ""}`
+            : "";
           return (
-            <li key={p.id} className={`reveal-img ${wide ? "md:col-span-2" : ""}`}>
+            <li key={p.id} className={wall ? wallCls : `reveal-img ${wide ? "md:col-span-2" : ""}`} style={wall ? ({ "--i": i } as React.CSSProperties) : undefined}>
               <button
                 ref={(el) => {
                   triggers.current[i] = el;
                 }}
                 type="button"
                 onClick={() => setIndex(i)}
-                className="group relative block w-full cursor-zoom-in overflow-hidden bg-card"
-                style={{ aspectRatio: aspect }}
+                className={`group relative block w-full cursor-zoom-in overflow-hidden bg-card ${wall ? "h-full" : ""}`}
+                style={wall ? undefined : { aspectRatio: aspect }}
                 aria-label={`View larger: ${p.alt}`}
               >
                 {p.kind === "remote" ? (

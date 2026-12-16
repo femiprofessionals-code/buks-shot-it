@@ -12,7 +12,7 @@ export function SiteHeader() {
           <Image src="/brand/buks-wordmark-primary.svg" alt="Buks shot it." width={504} height={77} priority unoptimized className="h-[18px] w-auto sm:h-5" />
         </Link>
         <div className="flex items-center gap-5 sm:gap-8">
-          <ButtonLink href="/book" className="h-9 px-4 text-[11px] sm:px-5">Book</ButtonLink>
+          <ButtonLink href="/book" className="h-8! px-3.5! text-[10px] sm:h-9! sm:px-5! sm:text-[11px]">Book</ButtonLink>
           <SiteMenu />
         </div>
       </div>
