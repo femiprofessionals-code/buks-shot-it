@@ -385,6 +385,10 @@ html.aperture-cursor select {
  * One gentle, warm grade across every photograph so the wall reads as one body of work;
  * the photograph under the pointer returns to full colour while the others dim.
  */
+/* The fade-in starts each photo slightly enlarged: keep that inside the wall so phones never scroll sideways. */
+.wall {
+  overflow: clip;
+}
 .wall img {
   filter: saturate(0.82) contrast(1.04) brightness(0.97) sepia(0.07);
   transition: filter 0.7s ease, opacity 0.7s ease, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
