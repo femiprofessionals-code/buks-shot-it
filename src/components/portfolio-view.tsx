@@ -5,36 +5,65 @@ import { getPublicPortfolio, type PublicGallery } from "@/lib/portfolio";
 import { PhotoGrid, type GridPhoto } from "./photo-grid";
 import { ButtonLink } from "./ui";
 
-const intros: Record<ServiceSlug | "all", string> = {
-  all: "Complete sessions, not only highlights. Choose a category, then open any gallery to see it from start to finish.",
-  weddings: "Full wedding days, from preparation to the last dance.",
-  portraits: "Individuals, couples, families and professionals.",
-  events: "Celebrations, conferences and gatherings, covered from start to close.",
-  products: "Catalogue images and styled brand content.",
-};
-
 const nameOf = (slug: ServiceSlug) => serviceList.find((s) => s.slug === slug)?.name ?? slug;
 
-export function CategoryNav({ current }: { current: ServiceSlug | "all" | null }) {
+export function CategoryNav({ current, allHref = "/portfolio" }: { current: ServiceSlug | "all" | null; allHref?: string }) {
   const filters: { href: string; label: string; key: ServiceSlug | "all" }[] = [
-    { href: "/portfolio", label: "All", key: "all" },
+    { href: allHref, label: "All", key: "all" },
     ...serviceList.map((s) => ({ href: `/portfolio/${s.slug}`, label: s.name, key: s.slug })),
   ];
   return (
-    <nav aria-label="Portfolio categories" className="flex flex-wrap gap-x-8 gap-y-3 border-b border-line">
+    <nav aria-label="Portfolio categories" className="-mx-1 flex gap-x-6 gap-y-2 overflow-x-auto px-1 [scrollbar-width:none] sm:flex-wrap">
       {filters.map((f) => (
         <Link
           key={f.key}
           href={f.href}
           aria-current={f.key === current ? "page" : undefined}
-          className={`-mb-px flex h-12 items-center border-b text-[12px] font-medium uppercase tracking-[0.2em] no-underline transition-colors ${
-            f.key === current ? "border-gild text-ink" : "border-transparent text-muted hover:text-ink"
+          className={`flex h-10 shrink-0 items-center border-b text-[11px] font-medium uppercase tracking-[0.22em] no-underline transition-colors ${
+            f.key === current ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
           }`}
         >
           {f.label}
         </Link>
       ))}
     </nav>
+  );
+}
+
+/**
+ * The gallery wall: square photographs edge to edge, the page's main content.
+ * Live: published portfolio photographs, featured first. Before then: the preview images.
+ */
+export async function GalleryWall({ category, title, allHref }: { category: ServiceSlug | "all"; title: React.ReactNode; allHref?: string }) {
+  const live = await getPublicPortfolio();
+  const photos: GridPhoto[] = live
+    ? live
+        .filter((g) => category === "all" || g.category === category)
+        .flatMap((g) => g.photos)
+        .sort((a, b) => Number(b.featured) - Number(a.featured))
+        .map((p) => ({ kind: "remote" as const, id: p.id, src: p.src, srcSet: p.srcSet, largest: p.largest, width: p.width, height: p.height, blur: p.blur, alt: p.alt, label: nameOf(p.category) }))
+    : (category === "all" ? portfolioPhotos : portfolioPhotos.filter((p) => p.category === category)).map((p) => ({ id: p.id, src: p.src, alt: p.alt, label: nameOf(p.category) }));
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 pb-3 pt-2 sm:px-6 lg:px-8">
+        <h1 className="font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-ink">{title}</h1>
+        <CategoryNav current={category} allHref={allHref} />
+      </div>
+      {photos.length > 0 ? <PhotoGrid photos={photos} layout="wall" /> : <p className="px-4 py-24 text-center text-muted">New photographs are on their way.</p>}
+      {live && live.filter((g) => category === "all" || g.category === category).length > 0 ? (
+        <section className="wrap flex flex-col gap-10 py-24" aria-labelledby="galleries-title">
+          <h2 id="galleries-title" className="text-[clamp(2rem,3.6vw,3rem)]">Complete <em>galleries</em></h2>
+          <GalleryCards galleries={live.filter((g) => category === "all" || g.category === category)} />
+        </section>
+      ) : null}
+      <section className="flex flex-col items-center gap-6 px-4 py-20 text-center md:py-28">
+        <p className="font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-tight">Every frame, <em>considered.</em></p>
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <ButtonLink href="/book">Check your date</ButtonLink>
+          <ButtonLink href="/pricing" variant="secondary">Services and pricing</ButtonLink>
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -61,36 +90,7 @@ function GalleryCards({ galleries }: { galleries: PublicGallery[] }) {
 }
 
 export async function PortfolioView({ category }: { category: ServiceSlug | "all" }) {
-  const live = await getPublicPortfolio();
-  const galleries = live?.filter((g) => category === "all" || g.category === category) ?? null;
-  const temp: GridPhoto[] = (category === "all" ? portfolioPhotos : portfolioPhotos.filter((p) => p.category === category)).map((p) => ({
-    id: p.id, src: p.src, alt: p.alt, label: category === "all" ? nameOf(p.category) : "",
-  }));
-  return (
-    <>
-      <section className="wrap flex flex-col gap-7 pb-12 pt-20 md:pt-28">
-        <p className="label-rule hero-in">{category === "all" ? "Complete galleries" : "Portfolio"}</p>
-        <h1 className="hero-in text-[clamp(3.25rem,8vw,7rem)] leading-[0.98] tracking-[-0.015em] [animation-delay:100ms]">
-          {category === "all" ? <em>Portfolio</em> : <em>{nameOf(category)}</em>}
-        </h1>
-        <p className="hero-in max-w-[56ch] text-[19px] leading-relaxed text-fg-soft [animation-delay:200ms]">{intros[category]}</p>
-        <div className="mt-6"><CategoryNav current={category} /></div>
-      </section>
-      <section className="wrap pb-28">
-        {galleries ? (
-          galleries.length > 0 ? <GalleryCards galleries={galleries} /> : <p className="text-muted">New galleries are on their way.</p>
-        ) : (
-          <PhotoGrid photos={temp} />
-        )}
-      </section>
-      <section className="border-t border-line">
-        <div className="wrap flex flex-wrap items-center justify-between gap-8 py-24">
-          <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)] leading-[1.04]">Like what you <em>see?</em></h2>
-          <ButtonLink href="/book">Check your date</ButtonLink>
-        </div>
-      </section>
-    </>
-  );
+  return <GalleryWall category={category} title={category === "all" ? "Portfolio" : nameOf(category)} />;
 }
 
 export async function GalleryView({ slug }: { slug: string }) {
@@ -108,7 +108,7 @@ export async function GalleryView({ slug }: { slug: string }) {
         {g.description ? <p className="max-w-[60ch] text-[19px] leading-relaxed text-fg-soft">{g.description}</p> : null}
         <p className="text-[12px] uppercase tracking-[0.2em] text-muted">{g.photos.length} photographs</p>
       </section>
-      <section className="wrap pb-28"><PhotoGrid photos={photos} /></section>
+      <PhotoGrid photos={photos} layout="wall" />
       <section className="border-t border-line">
         <div className="wrap flex flex-wrap items-center justify-between gap-8 py-24">
           <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)] leading-[1.04]">Book a session <em>like this</em></h2>

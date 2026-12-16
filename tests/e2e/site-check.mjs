@@ -67,15 +67,19 @@ const ctx = await browser.newContext({ ignoreHTTPSErrors: Boolean(proxyServer) }
   await home.goto(BASE + "/", { waitUntil: "networkidle" });
   const mainText = await home.locator("main").innerText();
   check("Home page shows no prices", !/\$\s?\d/.test(mainText), (mainText.match(/\$\s?[\d,]+/g) ?? []).join(" "));
-  const services = home.getByRole("button", { name: "Services" });
-  await services.focus();
+  // Minimal header: only the wordmark, Book and Menu.
+  const bannerLinks = await home.getByRole("banner").getByRole("link").allTextContents();
+  check("Header is minimal: wordmark, Book and Menu only", bannerLinks.length === 2 && bannerLinks.some((t) => t.trim() === "Book"), JSON.stringify(bannerLinks));
+  const menuButton = home.getByRole("button", { name: "Open menu" });
+  await menuButton.focus();
   await home.keyboard.press("Enter");
-  const weddingsLink = home.getByRole("banner").getByRole("link", { name: "Weddings" });
-  check("Services menu opens from the keyboard", await weddingsLink.isVisible());
+  const menu = home.getByRole("dialog", { name: "Menu" });
+  const wanted = ["Portfolio", "Weddings", "Portraits", "Events", "Products", "Pricing", "About", "Contact", "Client gallery", "Check your date"];
+  const missing = [];
+  for (const n of wanted) if ((await menu.getByRole("link", { name: n, exact: true }).count()) === 0) missing.push(n);
+  check("Menu opens from the keyboard with every section", (await menu.isVisible()) && missing.length === 0, missing.length ? "missing: " + missing.join(", ") : "");
   await home.keyboard.press("Escape");
-  check("Services menu closes with Escape and returns focus", !(await weddingsLink.isVisible()) && (await services.evaluate((el) => el === document.activeElement)));
-  await services.click();
-  check("Services menu stays open after a mouse click", await weddingsLink.isVisible());
+  check("Menu closes with Escape and returns focus", !(await menu.isVisible().catch(() => false)) && (await menuButton.evaluate((el) => el === document.activeElement)));
   await home.close();
 }
 const page = await ctx.newPage();
@@ -165,14 +169,15 @@ check("Booking page preselects service and package from the link", (await page.l
 }
 
 
-// Cinematic home: the moving slideshow can be paused (WCAG 2.2.2), and reel frames lead into the portfolio.
+// Gallery-first home: the photographs are the page, and each opens the full-screen viewer.
 {
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
-  const pause = page.getByRole("button", { name: "Pause slideshow" });
-  await pause.click();
-  check("Home slideshow can be paused", await page.getByRole("button", { name: "Play slideshow" }).isVisible());
-  const frames = page.locator('ul[aria-label="Recent photographs"] a[href^="/portfolio/"]');
-  check("Film reel frames link to portfolio galleries", (await frames.count()) >= 5);
+  const tiles = page.locator('main button[aria-label^="View larger"]');
+  check("Home is a photo wall (12 or more photographs)", (await tiles.count()) >= 12, String(await tiles.count()));
+  await tiles.nth(2).click();
+  const viewer = page.getByRole("dialog", { name: "Photograph viewer" });
+  check("Home photographs open the full-screen viewer", await viewer.isVisible());
+  await page.keyboard.press("Escape");
 }
 
 await browser.close();

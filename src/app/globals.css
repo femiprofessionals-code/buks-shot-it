@@ -301,47 +301,7 @@ html.aperture-cursor select {
 
 /* ------------------------------------------------------------------ cinematic layer (1 Dec 2026) */
 
-/* Opening sequence: slides dissolve into one another and drift slowly, each its own direction. */
-.cinema-slide {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 1.8s ease-in-out;
-}
-.cinema-slide.is-active {
-  opacity: 1;
-}
-@keyframes drift-a {
-  from { transform: scale(1.12) translate3d(1.5%, 1%, 0); }
-  to { transform: scale(1.02) translate3d(0, 0, 0); }
-}
-@keyframes drift-b {
-  from { transform: scale(1.02) translate3d(0, 0, 0); }
-  to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
-}
-@keyframes scene-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-/* The screen opening: two bars part from the middle. */
-.letterbox {
-  display: none;
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  height: 50%;
-  background: #0e0d0c;
-  pointer-events: none;
-}
-.letterbox-top { top: 0; }
-.letterbox-bottom { bottom: 0; }
-@keyframes letterbox-open {
-  from { height: 50%; }
-  to { height: 0; }
-}
-
-/* Film grain and vignette on photograph frames. "clip" (not "hidden") keeps the reel's sticky frame working. */
+/* Film grain and vignette on photograph frames. "clip" (not "hidden") keeps sticky children working. */
 .film-grain {
   overflow: clip;
 }
@@ -377,33 +337,7 @@ html.aperture-cursor select {
   to { opacity: 1; filter: blur(0); }
 }
 
-/* Film reel: a horizontal strip of frames moved by vertical scrolling (fallback: swipe). */
-.reel-track {
-  display: flex;
-  gap: clamp(12px, 2vw, 28px);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-inline: max(16px, calc((100vw - 1320px) / 2 + 48px));
-  scrollbar-width: none;
-}
-.reel-track > * { scroll-snap-align: center; flex: none; }
-.sprockets {
-  height: 10px;
-  background: repeating-linear-gradient(90deg, rgb(245 241 234 / 0.16) 0 12px, transparent 12px 26px);
-  border-radius: 2px;
-}
-@keyframes reel {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(-100% + 100vw)); }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .cinema-slide.drift-a img { animation: drift-a 16s ease-in-out infinite alternate; }
-  .cinema-slide.drift-b img { animation: drift-b 16s ease-in-out infinite alternate; }
-  .scene-progress { animation: scene-progress 7s linear both; }
-  .letterbox { display: block; animation: letterbox-open 1.5s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both; }
-  .cinema-title .line-mask > * { animation-delay: 0.95s; }
-  .cinema-title .line-mask:nth-child(2) > * { animation-delay: 1.1s; }
   .film-grain::after { animation: grain 0.9s steps(5) infinite; }
 }
 
@@ -413,26 +347,6 @@ html.aperture-cursor select {
       animation: focus-pull linear both;
       animation-timeline: view();
       animation-range: entry 5% entry 70%;
-    }
-    .reel {
-      height: 320vh;
-      view-timeline-name: --reel;
-    }
-    .reel-sticky {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .reel-track {
-      overflow: visible;
-      width: max-content;
-      animation: reel linear both;
-      animation-timeline: --reel;
-      animation-range: contain 0% contain 100%;
     }
   }
 }
@@ -453,4 +367,15 @@ html.aperture-cursor select {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
+}
+
+/* Menu overlay: fades in, links rise one after another. */
+@keyframes menu-in { from { opacity: 0; } }
+@keyframes menu-item-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .site-menu { animation: menu-in 0.35s ease-out both; }
+  .site-menu .menu-item { animation: menu-item-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .site-menu li:nth-child(2) .menu-item { animation-delay: 50ms; }
+  .site-menu li:nth-child(3) .menu-item { animation-delay: 100ms; }
+  .site-menu li:nth-child(4) .menu-item { animation-delay: 150ms; }
 }

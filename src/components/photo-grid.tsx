@@ -7,8 +7,13 @@ export type GridPhoto =
   | { kind?: "static"; id: string; src: StaticImageData; alt: string; label: string }
   | { kind: "remote"; id: string; src: string; srcSet: string; largest: string; width: number; height: number; blur: string | null; alt: string; label: string };
 
-/** Photo grid with an accessible full-screen viewer (keyboard, swipe, focus return). */
-export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
+/**
+ * Photo grid with an accessible full-screen viewer (keyboard, swipe, focus return).
+ * "wall": square photographs edge to edge, 2 across on phones and 3 on larger screens.
+ * "story": a wide photograph, then two side by side.
+ */
+export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; layout?: "story" | "wall" }) {
+  const wall = layout === "wall";
   const [index, setIndex] = useState<number | null>(null);
   const triggers = useRef<(HTMLButtonElement | null)[]>([]);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -43,14 +48,15 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-1 gap-[3px] md:grid-cols-2">
+      <ul className={wall ? "grid grid-cols-2 md:grid-cols-3" : "grid grid-cols-1 gap-[3px] md:grid-cols-2"}>
         {photos.map((p, i) => {
           const w = p.kind === "remote" ? p.width : p.src.width;
           const h = p.kind === "remote" ? p.height : p.src.height;
           const ratio = w / h;
           // Rhythm: a wide photograph across the full width, then two side by side.
-          const wide = i % 3 === 0 && ratio >= 1.2;
-          const aspect = wide ? Math.max(ratio, 1.6) : Math.min(Math.max(ratio, 0.8), 1.5);
+          const wide = !wall && i % 3 === 0 && ratio >= 1.2;
+          const aspect = wall ? 1 : wide ? Math.max(ratio, 1.6) : Math.min(Math.max(ratio, 0.8), 1.5);
+          const sizes = wall ? "(max-width: 768px) 50vw, 34vw" : wide ? "100vw" : "(max-width: 768px) 100vw, 50vw";
           return (
             <li key={p.id} className={`reveal-img ${wide ? "md:col-span-2" : ""}`}>
               <button
@@ -68,7 +74,7 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
                   <img
                     src={p.src}
                     srcSet={p.srcSet}
-                    sizes={wide ? "100vw" : "(max-width: 768px) 100vw, 50vw"}
+                    sizes={sizes}
                     width={p.width}
                     height={p.height}
                     alt={p.alt}
@@ -78,11 +84,12 @@ export function PhotoGrid({ photos }: { photos: GridPhoto[] }) {
                     style={p.blur ? { backgroundImage: `url(${p.blur})`, backgroundSize: "cover" } : undefined}
                   />
                 ) : (
-                  <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes={wide ? "100vw" : "(max-width: 768px) 100vw, 50vw"} className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
+                  <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes={sizes} className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
                 )}
                 {p.label ? (
-                  <span className="absolute bottom-0 left-0 p-5 text-[11px] font-medium uppercase tracking-[0.22em] text-ink opacity-0 transition-opacity duration-500 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)] group-hover:opacity-100 group-focus-visible:opacity-100">
-                    {p.label}
+                  <span className="absolute inset-x-0 bottom-0 flex translate-y-2 items-end justify-between bg-gradient-to-t from-black/55 to-transparent p-4 pt-12 text-[11px] font-medium uppercase tracking-[0.22em] text-[#f5f1ea] opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 md:p-5 md:pt-14">
+                    <span>{p.label}</span>
+                    <span aria-hidden="true">View</span>
                   </span>
                 ) : null}
               </button>
