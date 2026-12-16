@@ -16,6 +16,9 @@ const moreLinks = [
 ];
 
 const trigger = "group flex h-10 items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.22em] text-ink";
+/** Vertical "MENU" set along the right edge, over photographs (home page). */
+const railTrigger =
+  "flex items-center justify-center px-2 py-4 text-[12px] font-semibold uppercase tracking-[0.32em] text-white [writing-mode:vertical-rl] hover:opacity-80";
 const icon = (
   <span aria-hidden="true" className="flex w-5 flex-col gap-[5px]">
     <span className="h-px w-full bg-current transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -27,22 +30,26 @@ const icon = (
  * The only navigation: a "Menu" button that opens a full-screen overlay (all screen sizes).
  * Suspense lets pages with request-time addresses prerender; the plain link shows until then.
  */
-export function SiteMenu() {
+export function SiteMenu({ variant = "bar" }: { variant?: "bar" | "rail" }) {
   return (
     <Suspense
       fallback={
-        <Link href="/portfolio" aria-label="Menu" className={`${trigger} no-underline`}>
-          <span className="hidden sm:inline">Menu</span>
-          {icon}
-        </Link>
+        variant === "rail" ? (
+          <Link href="/portfolio" aria-label="Menu" className={`${railTrigger} no-underline`}>Menu</Link>
+        ) : (
+          <Link href="/portfolio" aria-label="Menu" className={`${trigger} no-underline`}>
+            <span className="hidden sm:inline">Menu</span>
+            {icon}
+          </Link>
+        )
       }
     >
-      <SiteMenuInner />
+      <SiteMenuInner variant={variant} />
     </Suspense>
   );
 }
 
-function SiteMenuInner() {
+function SiteMenuInner({ variant }: { variant: "bar" | "rail" }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -88,9 +95,15 @@ function SiteMenuInner() {
 
   return (
     <>
-      <button ref={openRef} type="button" className={trigger} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(true)}>
-        <span className="hidden sm:inline" aria-hidden="true">Menu</span>
-        {icon}
+      <button ref={openRef} type="button" className={variant === "rail" ? railTrigger : trigger} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(true)}>
+        {variant === "rail" ? (
+          <span aria-hidden="true">Menu</span>
+        ) : (
+          <>
+            <span className="hidden sm:inline" aria-hidden="true">Menu</span>
+            {icon}
+          </>
+        )}
       </button>
       {open
         ? createPortal(

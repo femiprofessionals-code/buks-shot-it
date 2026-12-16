@@ -48,8 +48,10 @@ const XL_RIGHT = { 2: "", 3: "xl:col-start-2", 4: "xl:col-start-3" } as const;
  * "wall": square photographs edge to edge, 2 across on phones and 3 on larger screens.
  * "story": a wide photograph, then two side by side.
  */
-export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; layout?: "story" | "wall" }) {
-  const wall = layout === "wall";
+export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; layout?: "story" | "wall" | "cover" }) {
+  // "cover": the home page's black wall: uniform squares, 3 across (2 on phones), captions always shown.
+  const cover = layout === "cover";
+  const wall = layout === "wall" || cover;
   const [index, setIndex] = useState<number | null>(null);
   const triggers = useRef<(HTMLButtonElement | null)[]>([]);
   const n = photos.length;
@@ -62,12 +64,12 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
   }, []);
   const step = useCallback((d: number) => setIndex((i) => (i === null ? i : (i + d + n) % n)), [n]);
 
-  const plan = wall ? planWall(photos) : { big: new Map<number, number>(), md: 3 as const, xl: 4 as const };
+  const plan = layout === "wall" ? planWall(photos) : { big: new Map<number, number>(), md: 3 as const, xl: 3 as const };
   const big = plan.big;
 
   return (
     <>
-      <ul className={wall ? `wall grid grid-cols-2 [grid-auto-flow:dense] ${MD_COLS[plan.md]} ${XL_COLS[plan.xl]}` : "grid grid-cols-1 gap-[3px] md:grid-cols-2"}>
+      <ul className={cover ? "wall wall-cover grid grid-cols-2 md:grid-cols-3" : wall ? `wall grid grid-cols-2 [grid-auto-flow:dense] ${MD_COLS[plan.md]} ${XL_COLS[plan.xl]}` : "grid grid-cols-1 gap-[3px] md:grid-cols-2"}>
         {photos.map((p, i) => {
           const w = p.kind === "remote" ? p.width : p.src.width;
           const h = p.kind === "remote" ? p.height : p.src.height;
@@ -97,7 +99,12 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
                 onClick={() => setIndex(i)}
                 className={`group relative block w-full cursor-zoom-in overflow-hidden bg-card ${wall ? "h-full" : ""}`}
                 style={wall ? undefined : { aspectRatio: aspect }}
-                aria-label={`View larger: ${p.alt}`}
+                aria-label={
+                  cover
+                    ? // The always-visible caption must be part of the name (people using voice control say what they see).
+                      `${p.story?.title ?? p.label}${p.story?.place ? `, ${p.story.place}` : ""}. View larger: ${p.alt}`
+                    : `View larger: ${p.alt}`
+                }
               >
                 {p.kind === "remote" ? (
                   // eslint-disable-next-line @next/next/no-img-element -- sizes are pre-generated at upload, so the image optimizer isn't needed
@@ -116,7 +123,13 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
                 ) : (
                   <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes={sizes} className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
                 )}
-                {p.story || p.label ? (
+                {cover ? (
+                  // Always-visible caption, bottom left: names in bold capitals, the place in the serif italic.
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-start gap-0.5 bg-gradient-to-t from-black/45 via-black/10 to-transparent p-3 pt-16 text-left text-[#f5f1ea] [text-shadow:0_1px_6px_rgb(0_0_0/0.45)] sm:p-4 md:p-5">
+                    <span className="text-[11px] font-semibold uppercase leading-tight tracking-[0.08em] sm:text-[12px]">{p.story?.title ?? p.label}</span>
+                    {p.story?.place ? <span className="font-display text-[13px] italic leading-tight sm:text-[14px]">{p.story.place}</span> : null}
+                  </span>
+                ) : p.story || p.label ? (
                   <span className="absolute inset-x-0 bottom-0 flex translate-y-2 items-end justify-between gap-4 bg-gradient-to-t from-black/60 to-transparent p-4 pt-14 text-left text-[#f5f1ea] opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 md:p-5 md:pt-16">
                     {p.story ? (
                       // Story names in the serif italic, the place in small capitals.

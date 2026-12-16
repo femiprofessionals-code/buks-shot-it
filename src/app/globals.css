@@ -476,3 +476,21 @@ html.aperture-cursor select {
 @media (prefers-reduced-motion: no-preference) {
   .story-credits { animation: credits-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 }
+
+/* Home page (Bottega53-style): no menu bar; the logo and rails float over a black wall. */
+body:has(.home-chrome) .site-header {
+  display: none;
+}
+body:has(.home-chrome) {
+  background: #0e0d0c;
+}
+
+/* Home wall: closer to the photographs' own colour, and a gentler hover dim. */
+.wall-cover img {
+  filter: saturate(0.94) contrast(1.02);
+}
+@media (hover: hover) {
+  .wall-cover:has(.tile:hover) .tile:not(:hover) img {
+    filter: saturate(0.85) brightness(0.8);
+  }
+}

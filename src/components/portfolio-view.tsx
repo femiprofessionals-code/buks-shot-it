@@ -4,6 +4,7 @@ import { serviceList, type ServiceSlug } from "@/content/services";
 import { getPublicPortfolio, type PublicGallery } from "@/lib/portfolio";
 import { PhotoGrid, type GridPhoto } from "./photo-grid";
 import { StoryView } from "./story-view";
+import { HomeChrome } from "./home-chrome";
 import { ButtonLink } from "./ui";
 
 const nameOf = (slug: ServiceSlug) => serviceList.find((s) => s.slug === slug)?.name ?? slug;
@@ -72,6 +73,46 @@ export async function GalleryWall({ category, title, heading, allHref }: { categ
         </div>
       </section>
     </>
+  );
+}
+
+/**
+ * The home page, Bottega53-style: a black wall of square photographs from the first pixel,
+ * the logo and vertical MENU / BOOK floating over it, a caption on every photograph.
+ * Shows full rows only (a multiple of 6 fits both 2 and 3 across); the portfolio has them all.
+ */
+export async function HomeWall() {
+  const live = await getPublicPortfolio();
+  const all: GridPhoto[] = live
+    ? live
+        .flatMap((g) => g.photos)
+        .sort((a, b) => Number(b.featured) - Number(a.featured))
+        .map((p) => ({
+          kind: "remote" as const, id: p.id, src: p.src, srcSet: p.srcSet, largest: p.largest, width: p.width, height: p.height, blur: p.blur, alt: p.alt,
+          label: nameOf(p.category), featured: p.featured,
+          story: { href: `/portfolio/${p.gallerySlug}`, title: p.galleryTitle, place: p.galleryPlace },
+        }))
+    : portfolioPhotos.map((p) => ({ id: p.id, src: p.src, alt: p.alt, label: nameOf(p.category) }));
+  const photos = all.length >= 6 ? all.slice(0, all.length - (all.length % 6)) : all;
+  return (
+    <div className="scheme-dark bg-page text-ink">
+      <HomeChrome />
+      <h1 className="sr-only">Buks Shot It: wedding, portrait, event and product photography</h1>
+      {photos.length > 0 ? <PhotoGrid photos={photos} layout="cover" /> : <p className="px-4 py-40 text-center text-muted">New photographs are on their way.</p>}
+      {live?.length ? (
+        <section className="wrap flex flex-col gap-10 py-24" aria-labelledby="galleries-title">
+          <h2 id="galleries-title" className="text-[clamp(2rem,3.6vw,3rem)]"><em>Stories</em></h2>
+          <GalleryCards galleries={live} />
+        </section>
+      ) : null}
+      <section className="flex flex-col items-center gap-6 px-4 py-20 text-center md:py-28">
+        <p className="font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-tight">Every frame, <em>considered.</em></p>
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <ButtonLink href="/book">Check your date</ButtonLink>
+          <ButtonLink href="/portfolio" variant="secondary">See all the work</ButtonLink>
+        </div>
+      </section>
+    </div>
   );
 }
 

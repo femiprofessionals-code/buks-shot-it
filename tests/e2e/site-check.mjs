@@ -67,9 +67,17 @@ const ctx = await browser.newContext({ ignoreHTTPSErrors: Boolean(proxyServer) }
   await home.goto(BASE + "/", { waitUntil: "networkidle" });
   const mainText = await home.locator("main").innerText();
   check("Home page shows no prices", !/\$\s?\d/.test(mainText), (mainText.match(/\$\s?[\d,]+/g) ?? []).join(" "));
-  // Minimal header: only the wordmark, Book and Menu.
-  const bannerLinks = await home.getByRole("banner").getByRole("link").allTextContents();
-  check("Header is minimal: wordmark, Book and Menu only", bannerLinks.length === 2 && bannerLinks.some((t) => t.trim() === "Book"), JSON.stringify(bannerLinks));
+  // Home (Bottega53-style): no menu bar; logo, vertical MENU and BOOK float over the photographs.
+  check("Home has no menu bar; logo, Menu and Book float over the photographs",
+    !(await home.locator(".site-header").isVisible()) &&
+    (await home.locator(".home-chrome").getByRole("link", { name: "Buks Shot It, home" }).isVisible()) &&
+    (await home.locator(".home-chrome").getByRole("link", { name: "Book" }).isVisible()));
+  const other = await ctx.newPage();
+  await other.setViewportSize({ width: 1440, height: 900 });
+  await other.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+  const bannerLinks = await other.getByRole("banner").getByRole("link").allTextContents();
+  check("Other pages keep the minimal bar: wordmark, Book and Menu", bannerLinks.length === 2 && bannerLinks.some((t) => t.trim() === "Book"), JSON.stringify(bannerLinks));
+  await other.close();
   const menuButton = home.getByRole("button", { name: "Open menu" });
   await menuButton.focus();
   await home.keyboard.press("Enter");
@@ -172,7 +180,7 @@ check("Booking page preselects service and package from the link", (await page.l
 // Gallery-first home: the photographs are the page, and each opens the full-screen viewer.
 {
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
-  const tiles = page.locator('main button[aria-label^="View larger"]');
+  const tiles = page.locator('main button[aria-label*="View larger"]');
   check("Home is a photo wall (12 or more photographs)", (await tiles.count()) >= 12, String(await tiles.count()));
   await tiles.nth(2).click();
   const viewer = page.getByRole("dialog", { name: "Photograph viewer" });
