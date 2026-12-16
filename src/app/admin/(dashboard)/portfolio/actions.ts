@@ -37,6 +37,7 @@ function friendly(error: { message?: string; code?: string } | null): string {
   if (m.includes("portfolio_slug_not_category")) return "That web address is reserved for a category page. Choose another.";
   if (m.includes("portfolio_slug_format")) return "Web addresses can use lowercase letters, numbers and hyphens only.";
   if (m.includes("permission_confirmed") || m.includes("check constraint")) return "Confirm you have the client's permission before publishing.";
+  if (m.includes("portfolio_credits_valid")) return "Check the credits: each needs a role and a name, and links must start with https://.";
   if (m.includes("COVER_NOT_IN_GALLERY")) return "The cover must be one of this gallery's photos.";
   if (m.includes("INVALID_ORDER")) return "The photo order changed in another window. Reload and try again.";
   return "Something went wrong. Please try again.";
@@ -81,10 +82,32 @@ const updateSchema = z.object({
   slug: z.string().trim().min(1).max(80),
   category: z.enum(categories),
   description: z.string().trim().max(1000).optional(),
+  venue: z.string().trim().max(120, "Shorten the venue name."),
+  location: z.string().trim().max(120, "Shorten the place."),
+  event_date: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
+  credits: z
+    .array(
+      z.object({
+        role: z.string().trim().min(1, "Each credit needs a role, e.g. Florist.").max(80),
+        name: z.string().trim().min(1, "Each credit needs a name.").max(120),
+        link: z.union([z.literal(""), z.string().trim().url("Credit links must be full web addresses.").startsWith("https://", "Credit links must start with https://").max(300)]),
+      }),
+    )
+    .max(30, "Up to 30 credits."),
   featured: z.boolean(),
   permission_confirmed: z.boolean(),
   published: z.boolean(),
 });
+
+/** Credits arrive as parallel lists (credit_role, credit_name, credit_link); empty rows are dropped. */
+function creditsFrom(formData: FormData) {
+  const roles = formData.getAll("credit_role").map(String);
+  const names = formData.getAll("credit_name").map(String);
+  const links = formData.getAll("credit_link").map(String);
+  return roles
+    .map((role, i) => ({ role, name: names[i] ?? "", link: (links[i] ?? "").trim() }))
+    .filter((c) => c.role.trim() || c.name.trim() || c.link);
+}
 
 export async function updateGallery(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const supabase = await assertAdmin();
@@ -94,6 +117,10 @@ export async function updateGallery(_prev: ActionResult, formData: FormData): Pr
     slug: formData.get("slug"),
     category: formData.get("category"),
     description: formData.get("description") ?? undefined,
+    venue: String(formData.get("venue") ?? ""),
+    location: String(formData.get("location") ?? ""),
+    event_date: String(formData.get("event_date") ?? ""),
+    credits: creditsFrom(formData),
     featured: formData.get("featured") === "on",
     permission_confirmed: formData.get("permission_confirmed") === "on",
     published: formData.get("published") === "on",
@@ -107,7 +134,17 @@ export async function updateGallery(_prev: ActionResult, formData: FormData): Pr
     const { count } = await supabase.from("portfolio_photos").select("id", { count: "exact", head: true }).eq("gallery_id", id);
     if (!count) return { ok: false, error: "Add at least one photograph before publishing." };
   }
-  const { error } = await supabase.from("portfolio_galleries").update({ ...fields, description: fields.description || null }).eq("id", id);
+  const { error } = await supabase
+    .from("portfolio_galleries")
+    .update({
+      ...fields,
+      description: fields.description || null,
+      venue: fields.venue || null,
+      location: fields.location || null,
+      event_date: fields.event_date || null,
+      credits: fields.credits.map((c) => (c.link ? c : { role: c.role, name: c.name })),
+    })
+    .eq("id", id);
   if (error) return { ok: false, error: friendly(error) };
   done();
   return { ok: true };

@@ -180,6 +180,37 @@ check("Booking page preselects service and package from the link", (await page.l
   await page.keyboard.press("Escape");
 }
 
+
+// Story page (preview story on preview builds): title, credits panel, keyboard reaches every photo, viewer, accessibility.
+{
+  const r = await page.goto(BASE + "/preview/story", { waitUntil: "networkidle" });
+  if (r && r.status() === 200) {
+    check("Story: names shown as the page heading", (await page.getByRole("heading", { level: 1 }).innerText()).length > 0);
+    await page.getByRole("button", { name: "Credits" }).first().click();
+    const credits = page.getByRole("dialog", { name: "Credits" });
+    check("Story: credits open in a panel", await credits.isVisible());
+    await page.keyboard.press("Escape");
+    check("Story: credits close with Escape", !(await credits.isVisible().catch(() => false)));
+    const frames = page.getByRole("button", { name: /^Photograph \d+ of \d+/ });
+    const count = await frames.count();
+    let hidden = 0;
+    for (let i = 0; i < count; i++) {
+      await frames.nth(i).focus();
+      await page.waitForTimeout(80);
+      const b = await frames.nth(i).boundingBox();
+      if (!b || b.x + b.width < 0 || b.x > (page.viewportSize()?.width ?? 1440)) hidden++;
+    }
+    check("Story: every photograph comes into view when reached by keyboard", count > 0 && hidden === 0, `${hidden} of ${count} off screen`);
+    await frames.nth(1).press("Enter");
+    check("Story: photographs open the full-screen viewer", await page.getByRole("dialog", { name: "Photograph viewer" }).isVisible());
+    await page.keyboard.press("Escape");
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    results.axe["/preview/story"] = axe.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, target: v.nodes[0]?.target }));
+  } else {
+    check("Story preview is switched off on the launched site", r?.status() === 404, String(r?.status()));
+  }
+}
+
 await browser.close();
 const axeTotal = Object.values(results.axe).flat();
 check("No WCAG 2.1 AA accessibility violations (axe)", axeTotal.length === 0, JSON.stringify(results.axe).slice(0, 1500));

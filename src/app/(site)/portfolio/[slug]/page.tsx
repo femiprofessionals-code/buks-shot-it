@@ -21,9 +21,13 @@ export async function generateMetadata(props: PageProps<"/portfolio/[slug]">): P
   }
   const g = (await getPublicPortfolio())?.find((x) => x.slug === slug);
   if (!g) return {};
+  // Every story gets its own title and description (one of Bottega53's biggest search mistakes).
+  const place = [g.venue, g.location].filter(Boolean).join(", ");
+  const kind = services[g.category].name.toLowerCase().replace(/s$/, "");
   return {
-    title: g.title,
-    description: g.description ?? `${g.title}: ${g.photos.length} photographs by Buks Shot It.`,
+    title: place ? `${g.title} · ${place}` : g.title,
+    description:
+      g.description ?? `${g.title}${place ? `, ${place}` : ""}: ${kind} photography by Buks Shot It. ${g.photos.length} photographs.`,
     alternates: { canonical: `/portfolio/${slug}` },
     openGraph: { images: [{ url: g.cover.src, width: g.cover.width, height: g.cover.height, alt: g.cover.alt }] },
   };

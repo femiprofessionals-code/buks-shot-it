@@ -20,7 +20,7 @@ export default async function EditGallery(props: PageProps<"/admin/portfolio/[id
   const supabase = await adminPageClient();
   if (!supabase) return null;
   const [{ data: gallery }, { data: rows }] = await Promise.all([
-    supabase.from("portfolio_galleries").select("id, title, slug, category, description, featured, permission_confirmed, published, cover_photo_id").eq("id", id).maybeSingle(),
+    supabase.from("portfolio_galleries").select("id, title, slug, category, description, venue, location, event_date, credits, featured, permission_confirmed, published, cover_photo_id").eq("id", id).maybeSingle(),
     supabase.from("portfolio_photos").select("id, alt, featured, filename, width, height, variants").eq("gallery_id", id).order("sort"),
   ]);
   if (!gallery) notFound();

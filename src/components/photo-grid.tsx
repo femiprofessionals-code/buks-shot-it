@@ -1,11 +1,15 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { PhotoViewer } from "./photo-viewer";
 
 export type GridPhoto =
-  | { kind?: "static"; id: string; src: StaticImageData; alt: string; label: string; featured?: boolean }
-  | { kind: "remote"; id: string; src: string; srcSet: string; largest: string; width: number; height: number; blur: string | null; alt: string; label: string; featured?: boolean };
+  | { kind?: "static"; id: string; src: StaticImageData; alt: string; label: string; featured?: boolean; story?: StoryLink }
+  | { kind: "remote"; id: string; src: string; srcSet: string; largest: string; width: number; height: number; blur: string | null; alt: string; label: string; featured?: boolean; story?: StoryLink };
+
+/** The story a photograph belongs to (shown on hover and in the viewer). */
+export type StoryLink = { href: string; title: string; place: string | null };
 
 /**
  * Plans the wall so every row is complete. Some photographs take a double-size square
@@ -48,8 +52,6 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
   const wall = layout === "wall";
   const [index, setIndex] = useState<number | null>(null);
   const triggers = useRef<(HTMLButtonElement | null)[]>([]);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const touchX = useRef<number | null>(null);
   const n = photos.length;
 
   const close = useCallback(() => {
@@ -60,23 +62,6 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
   }, []);
   const step = useCallback((d: number) => setIndex((i) => (i === null ? i : (i + d + n) % n)), [n]);
 
-  useEffect(() => {
-    if (index === null) return;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [index, close, step]);
-
-  const current = index === null ? null : photos[index];
   const plan = wall ? planWall(photos) : { big: new Map<number, number>(), md: 3 as const, xl: 4 as const };
   const big = plan.big;
 
@@ -131,10 +116,18 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
                 ) : (
                   <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes={sizes} className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
                 )}
-                {p.label ? (
-                  <span className="absolute inset-x-0 bottom-0 flex translate-y-2 items-end justify-between bg-gradient-to-t from-black/55 to-transparent p-4 pt-12 text-[11px] font-medium uppercase tracking-[0.22em] text-[#f5f1ea] opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 md:p-5 md:pt-14">
-                    <span>{p.label}</span>
-                    <span aria-hidden="true">View</span>
+                {p.story || p.label ? (
+                  <span className="absolute inset-x-0 bottom-0 flex translate-y-2 items-end justify-between gap-4 bg-gradient-to-t from-black/60 to-transparent p-4 pt-14 text-left text-[#f5f1ea] opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 md:p-5 md:pt-16">
+                    {p.story ? (
+                      // Story names in the serif italic, the place in small capitals.
+                      <span className="flex flex-col gap-1">
+                        <span className="font-display text-[clamp(1.05rem,1.6vw,1.5rem)] italic leading-tight">{p.story.title}</span>
+                        <span className="text-[10px] font-medium uppercase tracking-[0.22em] opacity-85">{p.story.place ?? p.label}</span>
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-medium uppercase tracking-[0.22em]">{p.label}</span>
+                    )}
+                    <span aria-hidden="true" className="text-[11px] font-medium uppercase tracking-[0.22em]">View</span>
                   </span>
                 ) : null}
               </button>
@@ -143,48 +136,7 @@ export function PhotoGrid({ photos, layout = "story" }: { photos: GridPhoto[]; l
         })}
       </ul>
 
-      {current ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Photograph viewer"
-          className="scheme-dark fixed inset-0 z-50 flex flex-col bg-page text-ink"
-          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => {
-            if (touchX.current === null) return;
-            const dx = e.changedTouches[0].clientX - touchX.current;
-            touchX.current = null;
-            if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-          }}
-        >
-          <div className="relative min-h-0 flex-1 p-4 md:p-8">
-            <div className="relative h-full w-full">
-              {current.kind === "remote" ? (
-                // eslint-disable-next-line @next/next/no-img-element -- pre-generated sizes
-                <img src={current.largest} alt={current.alt} className="absolute inset-0 h-full w-full object-contain" />
-              ) : (
-                <Image src={current.src} alt={current.alt} fill sizes="100vw" className="object-contain" />
-              )}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-4 px-4 pb-6 pt-3 text-sm md:px-8" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }}>
-            <p>
-              <span className="tnum mr-4 text-muted">{(index ?? 0) + 1} / {n}</span>
-              {current.alt}
-            </p>
-            <div className="flex gap-2">
-              {["Previous", "Next"].map((label) => (
-                <button key={label} type="button" onClick={() => step(label === "Next" ? 1 : -1)} className="h-11 rounded-[2px] border border-line-strong px-4 text-[11px] uppercase tracking-[0.18em] hover:border-ink">
-                  {label}
-                </button>
-              ))}
-              <button ref={closeRef} type="button" onClick={close} className="h-11 rounded-[2px] border border-line-strong px-4 text-[11px] uppercase tracking-[0.18em] hover:border-ink">
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {index !== null ? <PhotoViewer photos={photos} index={index} onStep={step} onClose={close} /> : null}
     </>
   );
 }

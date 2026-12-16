@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { createGallery, updateGallery, type ActionResult } from "./actions";
 import { categoryLabels, field, primary } from "./ui";
 
@@ -28,7 +28,11 @@ export function CreateGalleryForm() {
   );
 }
 
-export type GalleryFields = { id: string; title: string; slug: string; category: string; description: string | null; featured: boolean; permission_confirmed: boolean; published: boolean };
+export type GalleryFields = {
+  id: string; title: string; slug: string; category: string; description: string | null;
+  venue: string | null; location: string | null; event_date: string | null; credits: { role: string; name: string; link?: string }[] | null;
+  featured: boolean; permission_confirmed: boolean; published: boolean;
+};
 
 export function GalleryForm({ gallery }: { gallery: GalleryFields }) {
   const [state, action, pending] = useActionState<ActionResult, FormData>(updateGallery, { ok: false });
@@ -46,6 +50,10 @@ export function GalleryForm({ gallery }: { gallery: GalleryFields }) {
           <div className="flex items-center gap-1 text-[15px] text-stone">/portfolio/<input id="e-slug" name="slug" defaultValue={gallery.slug} required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={80} className={field} aria-describedby="e-slug-hint" /></div>
           <p id="e-slug-hint" className="text-[13px] text-stone">Lowercase letters, numbers and hyphens. Changing it breaks links already shared.</p>
         </div>
+        <div className="flex flex-col gap-1.5"><label htmlFor="e-venue" className="text-sm font-medium">Venue <span className="font-normal text-stone">(optional)</span></label><input id="e-venue" name="venue" defaultValue={gallery.venue ?? ""} maxLength={120} className={field} placeholder="e.g. Villa Balbiano" /></div>
+        <div className="flex flex-col gap-1.5"><label htmlFor="e-location" className="text-sm font-medium">Place <span className="font-normal text-stone">(optional)</span></label><input id="e-location" name="location" defaultValue={gallery.location ?? ""} maxLength={120} className={field} placeholder="e.g. Washington, DC" /></div>
+        <div className="flex flex-col gap-1.5"><label htmlFor="e-date" className="text-sm font-medium">Date <span className="font-normal text-stone">(optional, not shown publicly)</span></label><input id="e-date" name="event_date" type="date" defaultValue={gallery.event_date ?? ""} className={field} /></div>
+        <CreditsEditor initial={gallery.credits ?? []} />
         <div className="flex flex-col gap-1.5 sm:col-span-2"><label htmlFor="e-desc" className="text-sm font-medium">Description <span className="font-normal text-stone">(optional)</span></label><textarea id="e-desc" name="description" defaultValue={gallery.description ?? ""} maxLength={1000} rows={3} className={`${field} h-auto py-2`} /></div>
       </div>
       <fieldset className="flex flex-col gap-2.5">
@@ -56,5 +64,29 @@ export function GalleryForm({ gallery }: { gallery: GalleryFields }) {
       </fieldset>
       <div className="flex items-center gap-4"><button type="submit" disabled={pending} className={primary}>{pending ? "Saving…" : "Save gallery"}</button><Message state={state} /></div>
     </form>
+  );
+}
+
+/** Credits shown on the story page: venue, planner, florist, dress designer and so on. */
+function CreditsEditor({ initial }: { initial: { role: string; name: string; link?: string }[] }) {
+  const [rows, setRows] = useState(() => (initial.length ? initial : [{ role: "", name: "", link: "" }]).map((r, i) => ({ ...r, key: i })));
+  const [next, setNext] = useState(rows.length);
+  return (
+    <fieldset className="flex flex-col gap-2 sm:col-span-2">
+      <legend className="mb-1 text-sm font-medium">Credits <span className="font-normal text-stone">(optional; shown on the story page, e.g. Venue, Planner, Florist)</span></legend>
+      {rows.map((r, i) => (
+        <div key={r.key} className="grid gap-2 sm:grid-cols-[1fr_1.3fr_1.6fr_auto]">
+          <input name="credit_role" aria-label={`Credit ${i + 1}: role`} defaultValue={r.role} maxLength={80} placeholder="Role, e.g. Florist" className={field} />
+          <input name="credit_name" aria-label={`Credit ${i + 1}: name`} defaultValue={r.name} maxLength={120} placeholder="Name" className={field} />
+          <input name="credit_link" aria-label={`Credit ${i + 1}: link`} defaultValue={r.link ?? ""} maxLength={300} placeholder="https://… (optional)" className={field} />
+          <button type="button" onClick={() => setRows((x) => x.filter((y) => y.key !== r.key))} className="h-11 rounded-[2px] border border-[#cfc6b7] px-3 text-[13px] hover:border-charcoal" aria-label={`Remove credit ${i + 1}`}>Remove</button>
+        </div>
+      ))}
+      {rows.length < 30 ? (
+        <button type="button" onClick={() => { setRows((x) => [...x, { role: "", name: "", link: "", key: next }]); setNext((n) => n + 1); }} className="self-start text-sm underline">
+          Add a credit
+        </button>
+      ) : null}
+    </fieldset>
   );
 }

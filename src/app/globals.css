@@ -412,3 +412,67 @@ html.aperture-cursor select {
     animation-delay: calc(var(--i, 0) * 70ms + 80ms);
   }
 }
+
+/*
+ * Story pages (16 Dec 2026). Default: a numbered column (phones, reduced motion, older browsers).
+ * Larger screens with scroll-driven animation: the reel stays in view and glides sideways as the
+ * page scrolls; --reel-h (set by story-view.tsx) makes the page as tall as the reel is wide.
+ */
+.story-track {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 40px 16px 80px;
+  list-style: none;
+}
+.story-intro,
+.story-end {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.story-intro { padding-bottom: 12px; }
+.story-end { padding-top: 32px; gap: 28px; }
+@media (min-width: 640px) {
+  .story-track { padding-inline: 24px; }
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .story-reel {
+      height: var(--reel-h, auto);
+      view-timeline-name: --story;
+    }
+    .story-sticky {
+      position: sticky;
+      top: 64px;
+      height: calc(100svh - 64px);
+      overflow: clip;
+      display: flex;
+      align-items: center;
+    }
+    .story-track {
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(16px, 2vw, 32px);
+      width: max-content;
+      height: 100%;
+      padding: 0 max(24px, 4vw);
+      animation: story-reel linear both;
+      animation-timeline: --story;
+      animation-range: contain 0% contain 100%;
+    }
+    .story-intro { width: min(34vw, 520px); padding: 0 3vw 0 0; justify-content: center; }
+    .story-frame { height: calc(100svh - 64px - 120px); }
+    .story-frame > button { height: 100%; width: auto; }
+    .story-end { width: min(30vw, 440px); padding: 0 0 0 3vw; justify-content: center; }
+    .story-hint { display: block; }
+  }
+}
+@keyframes story-reel {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% + 100vw)); }
+}
+@keyframes credits-in { from { transform: translateX(24px); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .story-credits { animation: credits-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
