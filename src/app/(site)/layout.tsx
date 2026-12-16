@@ -1,11 +1,10 @@
-import { SiteHeader } from "@/components/site-header";
+import { SiteChrome } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
-import { MobileBookingBar } from "@/components/mobile-booking-bar";
 import { isProduction } from "@/content/site";
 import { ApertureCursor } from "@/components/aperture-cursor";
 import { ViewTransition } from "react";
 
-/** Public website: preview banner, header, footer and the mobile booking bar. */
+/** Public website: preview banner, floating logo and menu tabs, and the footer. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
@@ -14,13 +13,12 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
           Preview<span className="hidden sm:inline"> · temporary stock photographs · not yet open for bookings</span><span className="sm:hidden"> · stock photos</span>
         </p>
       )}
-      <SiteHeader />
+      <SiteChrome />
       {/* Page changes dissolve like a film cut (see ::view-transition rules in globals.css). */}
       <ViewTransition update="dissolve" default="none">
         <main id="main" className="flex-1">{children}</main>
       </ViewTransition>
       <SiteFooter />
-      <MobileBookingBar />
       <ApertureCursor />
     </>
   );

@@ -18,7 +18,7 @@ const moreLinks = [
 const trigger = "group flex h-10 items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.22em] text-ink";
 /** Vertical "MENU" set along the right edge, over photographs (home page). */
 const railTrigger =
-  "flex items-center justify-center px-2 py-4 text-[12px] font-semibold uppercase tracking-[0.32em] text-white [writing-mode:vertical-rl] hover:opacity-80";
+  "flex items-center justify-center px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-white hover:opacity-80 sm:px-2 sm:py-4 sm:text-[12px] sm:tracking-[0.32em] sm:[writing-mode:vertical-rl]";
 const icon = (
   <span aria-hidden="true" className="flex w-5 flex-col gap-[5px]">
     <span className="h-px w-full bg-current transition-transform duration-300 group-hover:translate-x-0.5" />

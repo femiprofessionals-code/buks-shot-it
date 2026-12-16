@@ -9,11 +9,13 @@ export function ServicePage({ service }: { service: Service }) {
   const imgs = servicePhotos[service.slug];
   return (
     <>
-      <section className="scheme-dark film-grain vignette relative isolate flex h-[78svh] max-h-[960px] min-h-[480px] items-end overflow-hidden">
+      <section className="chrome-on-dark scheme-dark film-grain vignette relative isolate flex h-[78svh] max-h-[960px] min-h-[480px] items-end overflow-hidden">
         <div className="hero-parallax absolute inset-0 -z-20 overflow-hidden">
           <Image src={imgs.hero.src} alt={imgs.hero.alt} fill priority placeholder="blur" quality={85} sizes="100vw" className="hero-zoom object-cover" />
         </div>
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(14_13_12/0.92)_0%,rgb(14_13_12/0.55)_30%,rgb(14_13_12/0)_62%)]" />
+        {/* A soft shade along the top keeps the white wordmark readable over a bright sky. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-32 bg-[linear-gradient(to_bottom,rgb(14_13_12/0.5),rgb(14_13_12/0))]" />
         <div className="wrap flex flex-col gap-6 pb-14 md:pb-20">
           <p className="label-rule hero-in text-fg-soft">{service.name}</p>
           <h1 className="max-w-[16ch] text-[clamp(3rem,7vw,6.25rem)] leading-[0.98] tracking-[-0.015em]"><span className="line-mask"><span>{service.title}</span></span></h1>

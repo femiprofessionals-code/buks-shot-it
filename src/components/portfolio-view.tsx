@@ -4,7 +4,6 @@ import { serviceList, type ServiceSlug } from "@/content/services";
 import { getPublicPortfolio, type PublicGallery } from "@/lib/portfolio";
 import { PhotoGrid, type GridPhoto } from "./photo-grid";
 import { StoryView } from "./story-view";
-import { HomeChrome } from "./home-chrome";
 import { ButtonLink } from "./ui";
 
 const nameOf = (slug: ServiceSlug) => serviceList.find((s) => s.slug === slug)?.name ?? slug;
@@ -95,8 +94,7 @@ export async function HomeWall() {
     : portfolioPhotos.map((p) => ({ id: p.id, src: p.src, alt: p.alt, label: nameOf(p.category) }));
   const photos = all.length >= 6 ? all.slice(0, all.length - (all.length % 6)) : all;
   return (
-    <div className="scheme-dark bg-page text-ink">
-      <HomeChrome />
+    <div className="home-wall chrome-on-dark scheme-dark bg-page text-ink">
       <h1 className="sr-only">Buks Shot It: wedding, portrait, event and product photography</h1>
       {photos.length > 0 ? <PhotoGrid photos={photos} layout="cover" /> : <p className="px-4 py-40 text-center text-muted">New photographs are on their way.</p>}
       {live?.length ? (

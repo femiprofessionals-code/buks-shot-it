@@ -67,17 +67,21 @@ const ctx = await browser.newContext({ ignoreHTTPSErrors: Boolean(proxyServer) }
   await home.goto(BASE + "/", { waitUntil: "networkidle" });
   const mainText = await home.locator("main").innerText();
   check("Home page shows no prices", !/\$\s?\d/.test(mainText), (mainText.match(/\$\s?[\d,]+/g) ?? []).join(" "));
-  // Home (Bottega53-style): no menu bar; logo, vertical MENU and BOOK float over the photographs.
-  check("Home has no menu bar; logo, Menu and Book float over the photographs",
-    !(await home.locator(".site-header").isVisible()) &&
-    (await home.locator(".home-chrome").getByRole("link", { name: "Buks Shot It, home" }).isVisible()) &&
-    (await home.locator(".home-chrome").getByRole("link", { name: "Book" }).isVisible()));
-  const other = await ctx.newPage();
-  await other.setViewportSize({ width: 1440, height: 900 });
-  await other.goto(BASE + "/pricing", { waitUntil: "networkidle" });
-  const bannerLinks = await other.getByRole("banner").getByRole("link").allTextContents();
-  check("Other pages keep the minimal bar: wordmark, Book and Menu", bannerLinks.length === 2 && bannerLinks.some((t) => t.trim() === "Book"), JSON.stringify(bannerLinks));
-  await other.close();
+  // Every page (Bottega53-style): no menu bar; the logo sits at the top, MENU and BOOK float.
+  // White wordmark over dark openings (home, service pages), dark wordmark on stone pages.
+  for (const [path, logo] of [["/", "light"], ["/wedding-photography", "light"], ["/pricing", "dark"], ["/book", "dark"], ["/portfolio", "dark"]]) {
+    const p = path === "/" ? home : await ctx.newPage();
+    if (p !== home) { await p.setViewportSize({ width: 1440, height: 900 }); await p.goto(BASE + path, { waitUntil: "networkidle" }); }
+    const banner = p.getByRole("banner");
+    const ok =
+      (await banner.count()) === 1 &&
+      (await banner.getByRole("link", { name: "Buks Shot It, home" }).isVisible()) &&
+      (await banner.locator(`.chrome-logo-${logo}`).isVisible()) &&
+      (await banner.getByRole("link", { name: "Book", exact: true }).isVisible()) &&
+      (await banner.getByRole("button", { name: "Open menu" }).isVisible());
+    check(`${path}: no menu bar; logo (${logo}), Menu and Book float`, ok);
+    if (p !== home) await p.close();
+  }
   const menuButton = home.getByRole("button", { name: "Open menu" });
   await menuButton.focus();
   await home.keyboard.press("Enter");

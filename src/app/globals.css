@@ -351,11 +351,8 @@ html.aperture-cursor select {
   }
 }
 
-/* Page changes dissolve like a film cut; the header stays put. */
+/* Page changes dissolve like a film cut. */
 ::view-transition { pointer-events: none; }
-::view-transition-group(site-header) { animation: none; z-index: 100; }
-::view-transition-old(site-header) { display: none; }
-::view-transition-new(site-header) { animation: none; }
 @keyframes vt-out { to { opacity: 0; filter: blur(4px); } }
 @keyframes vt-in { from { opacity: 0; filter: blur(6px); } }
 ::view-transition-old(.dissolve) { animation: 320ms ease-in both vt-out; }
@@ -444,8 +441,8 @@ html.aperture-cursor select {
     }
     .story-sticky {
       position: sticky;
-      top: 64px;
-      height: calc(100svh - 64px);
+      top: 0;
+      height: 100svh;
       overflow: clip;
       display: flex;
       align-items: center;
@@ -462,7 +459,7 @@ html.aperture-cursor select {
       animation-range: contain 0% contain 100%;
     }
     .story-intro { width: min(34vw, 520px); padding: 0 3vw 0 0; justify-content: center; }
-    .story-frame { height: calc(100svh - 64px - 120px); }
+    .story-frame { height: calc(100svh - 150px); }
     .story-frame > button { height: 100%; width: auto; }
     .story-end { width: min(30vw, 440px); padding: 0 0 0 3vw; justify-content: center; }
     .story-hint { display: block; }
@@ -477,13 +474,15 @@ html.aperture-cursor select {
   .story-credits { animation: credits-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 }
 
-/* Home page (Bottega53-style): no menu bar; the logo and rails float over a black wall. */
-body:has(.home-chrome) .site-header {
-  display: none;
-}
-body:has(.home-chrome) {
-  background: #0e0d0c;
-}
+/* No menu bar anywhere (Bottega53-style): the logo sits at the top of the page and the MENU and
+   BOOK tabs float. Stone pages leave room for the logo; pages that open on a dark photograph run
+   to the top edge and switch to the white wordmark. */
+.site-chrome ~ main { padding-top: 56px; }
+body:has(.chrome-on-dark) .site-chrome ~ main { padding-top: 0; }
+.chrome-logo-light { display: none; }
+body:has(.chrome-on-dark) .chrome-logo-dark { display: none; }
+body:has(.chrome-on-dark) .chrome-logo-light { display: block; }
+body:has(.home-wall) { background: #0e0d0c; }
 
 /* Home wall: closer to the photographs' own colour, and a gentler hover dim. */
 .wall-cover img {

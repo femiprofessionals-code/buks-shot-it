@@ -84,6 +84,9 @@ export function StoryView({ story }: { story: Story }) {
     const t = track.current;
     const item = (e.target as HTMLElement).closest("li");
     if (!o || !t || !item || !o.style.getPropertyValue("--reel-h")) return;
+    // Already fully on screen (e.g. a mouse click on Credits): leave the page where it is.
+    const r = item.getBoundingClientRect();
+    if (r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight) return;
     const top = o.getBoundingClientRect().top + window.scrollY;
     const travel = t.scrollWidth - window.innerWidth;
     const want = Math.min(Math.max(item.offsetLeft + item.offsetWidth / 2 - window.innerWidth / 2, 0), travel);
