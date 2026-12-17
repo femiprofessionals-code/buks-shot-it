@@ -483,6 +483,10 @@ body:has(.chrome-on-dark) .site-chrome ~ main { padding-top: 0; }
 body:has(.chrome-on-dark) .chrome-logo-dark { display: none; }
 body:has(.chrome-on-dark) .chrome-logo-light { display: block; }
 body:has(.home-wall) { background: #0e0d0c; }
+/* MENU and BOOK invert against what is behind them, like Bottega53's MENU and CONTACT. */
+.edge-word { mix-blend-mode: difference; }
+/* While the menu is open the words would invert against black; CLOSE takes MENU's place. */
+body:has(#site-menu) .edge-word { visibility: hidden; }
 
 /* Home wall: closer to the photographs' own colour, and a gentler hover dim. */
 .wall-cover img {

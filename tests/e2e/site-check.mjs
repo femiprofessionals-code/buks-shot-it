@@ -86,7 +86,7 @@ const ctx = await browser.newContext({ ignoreHTTPSErrors: Boolean(proxyServer) }
   await menuButton.focus();
   await home.keyboard.press("Enter");
   const menu = home.getByRole("dialog", { name: "Menu" });
-  const wanted = ["Portfolio", "Weddings", "Portraits", "Events", "Products", "Pricing", "About", "Contact", "Client gallery", "Check your date"];
+  const wanted = ["Book", "Portfolio", "Pricing", "About", "Weddings", "Portraits", "Events", "Products", "Contact", "Client gallery", "Instagram", "Email"];
   const missing = [];
   for (const n of wanted) if ((await menu.getByRole("link", { name: n, exact: true }).count()) === 0) missing.push(n);
   check("Menu opens from the keyboard with every section", (await menu.isVisible()) && missing.length === 0, missing.length ? "missing: " + missing.join(", ") : "");

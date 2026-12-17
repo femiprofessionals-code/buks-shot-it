@@ -7,49 +7,36 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { serviceNav, site } from "@/content/site";
 
-const workLinks = [{ href: "/portfolio", label: "Portfolio" }];
-const serviceLinks = serviceNav.filter((s) => s.href !== "/pricing");
-const moreLinks = [
+/** Big words, bottom left (Bottega53-style). */
+const mainLinks = [
+  { href: "/portfolio", label: "Portfolio" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ];
-
-const trigger = "group flex h-10 items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.22em] text-ink";
-/** Vertical "MENU" set along the right edge, over photographs (home page). */
-const railTrigger =
-  "flex items-center justify-center px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-white hover:opacity-80 sm:px-2 sm:py-4 sm:text-[12px] sm:tracking-[0.32em] sm:[writing-mode:vertical-rl]";
-const icon = (
-  <span aria-hidden="true" className="flex w-5 flex-col gap-[5px]">
-    <span className="h-px w-full bg-current transition-transform duration-300 group-hover:translate-x-0.5" />
-    <span className="h-px w-3/4 bg-current transition-[width] duration-300 group-hover:w-full" />
-  </span>
-);
+/** Smaller words, bottom right. */
+const sideLinks = [...serviceNav.filter((s) => s.href !== "/pricing"), { href: "/contact", label: "Contact" }];
 
 /**
- * The only navigation: a "Menu" button that opens a full-screen overlay (all screen sizes).
+ * The floating edge words ("MENU", "BOOK", "CLOSE"): large bold capitals set vertically down the
+ * right edge. They sit on a layer with mix-blend-mode: difference (see SiteChrome), so they show
+ * light over dark photographs and dark over stone.
+ */
+export const edgeWord =
+  "block font-sans text-[18px] font-semibold uppercase leading-none tracking-[0.02em] text-white no-underline [writing-mode:vertical-rl] transition-opacity hover:opacity-60 sm:text-[26px]";
+
+/**
+ * The only navigation: "MENU" opens a black full-screen page of large words (all screen sizes).
  * Suspense lets pages with request-time addresses prerender; the plain link shows until then.
  */
-export function SiteMenu({ variant = "bar" }: { variant?: "bar" | "rail" }) {
+export function SiteMenu() {
   return (
-    <Suspense
-      fallback={
-        variant === "rail" ? (
-          <Link href="/portfolio" aria-label="Menu" className={`${railTrigger} no-underline`}>Menu</Link>
-        ) : (
-          <Link href="/portfolio" aria-label="Menu" className={`${trigger} no-underline`}>
-            <span className="hidden sm:inline">Menu</span>
-            {icon}
-          </Link>
-        )
-      }
-    >
-      <SiteMenuInner variant={variant} />
+    <Suspense fallback={<Link href="/portfolio" aria-label="Menu" className={edgeWord}>Menu</Link>}>
+      <SiteMenuInner />
     </Suspense>
   );
 }
 
-function SiteMenuInner({ variant }: { variant: "bar" | "rail" }) {
+function SiteMenuInner() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -78,14 +65,19 @@ function SiteMenuInner({ variant }: { variant: "bar" | "rail" }) {
     };
   }, [open]);
 
-  const link = (href: string, label: string) => {
-    const current = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  const isCurrent = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  const link = (href: string, label: string, size: "huge" | "mid") => {
+    const current = isCurrent(href);
     return (
       <li key={href}>
         <Link
           href={href}
           aria-current={current ? "page" : undefined}
-          className={`menu-item block py-0.5 font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.12] no-underline transition-colors hover:text-gild ${current ? "text-gild italic" : "text-ink"}`}
+          className={`menu-item block font-sans font-semibold uppercase no-underline transition-colors hover:text-white/55 ${
+            size === "huge"
+              ? "text-[clamp(3.1rem,8.6vw,7.5rem)] leading-[0.86] tracking-[-0.035em]"
+              : "text-[clamp(1.35rem,2.2vw,2rem)] leading-[1.08] tracking-[-0.02em]"
+          } ${current ? "text-white/55" : "text-white"}`}
         >
           {label}
         </Link>
@@ -95,54 +87,42 @@ function SiteMenuInner({ variant }: { variant: "bar" | "rail" }) {
 
   return (
     <>
-      <button ref={openRef} type="button" className={variant === "rail" ? railTrigger : trigger} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(true)}>
-        {variant === "rail" ? (
-          <span aria-hidden="true">Menu</span>
-        ) : (
-          <>
-            <span className="hidden sm:inline" aria-hidden="true">Menu</span>
-            {icon}
-          </>
-        )}
+      <button ref={openRef} type="button" className={edgeWord} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(true)}>
+        <span aria-hidden="true">Menu</span>
       </button>
       {open
         ? createPortal(
-            <div id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" className="site-menu fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page text-ink">
-              <div className="wrap flex h-16 shrink-0 items-center justify-between">
-                <Image src="/brand/buks-wordmark-primary.svg" alt="Buks shot it." width={504} height={77} unoptimized className="h-5 w-auto" />
-                <button ref={closeRef} type="button" className={trigger} aria-label="Close menu" onClick={() => setOpen(false)}>
-                  <span className="hidden sm:inline" aria-hidden="true">Close</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                    <path d="M5 5l14 14M19 5L5 19" />
-                  </svg>
-                </button>
-              </div>
-              <nav aria-label="Main" className="wrap grid flex-1 content-center gap-10 py-10 md:grid-cols-3 md:gap-12">
-                <div className="flex flex-col gap-3">
-                  <p className="label">The work</p>
-                  <ul>{workLinks.map((l) => link(l.href, l.label))}</ul>
+            <div id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" className="site-menu fixed inset-0 z-50 overflow-y-auto bg-black text-white">
+              <div className="flex min-h-full flex-col px-4 pb-5 pt-4 sm:px-[30px] sm:pb-6 sm:pt-5">
+                <div className="flex items-start justify-between">
+                  <Image src="/brand/buks-wordmark-reverse.svg" alt="Buks shot it." width={504} height={77} unoptimized className="h-5 w-auto sm:h-6" />
+                  {/* Same place as "MENU", so the word simply changes. */}
+                  <button ref={closeRef} type="button" className={`${edgeWord} -mr-0.5 -mt-1 sm:-mr-1.5 sm:mt-0`} aria-label="Close menu" onClick={() => setOpen(false)}>
+                    <span aria-hidden="true">Close</span>
+                  </button>
                 </div>
-                <div className="flex flex-col gap-3">
-                  <p className="label">Services</p>
-                  <ul>{serviceLinks.map((l) => link(l.href, l.label))}</ul>
-                </div>
-                <div className="flex flex-col gap-3">
-                  <p className="label">Studio</p>
-                  <ul>{moreLinks.map((l) => link(l.href, l.label))}</ul>
-                </div>
-              </nav>
-              <div className="wrap flex shrink-0 flex-col gap-5 border-t border-line pb-8 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Link href="/book" className="inline-flex h-12 items-center rounded-[2px] bg-accent px-7 text-[12px] font-medium uppercase tracking-[0.18em] text-on-accent no-underline hover:bg-accent-hover">
-                    Check your date
-                  </Link>
-                  <Link href="/gallery" className="inline-flex h-12 items-center rounded-[2px] border border-accent px-6 text-[12px] font-medium uppercase tracking-[0.18em] text-accent no-underline hover:bg-accent hover:text-on-accent">
-                    Client gallery
-                  </Link>
-                </div>
-                <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
-                  <a href={site.instagramUrl} rel="noopener noreferrer" target="_blank" className="text-muted hover:text-ink">@{site.instagram}</a>
-                  <span>{site.email}</span>
+
+                <nav aria-label="Main" className="flex flex-1 flex-col justify-between gap-14 pr-8 pt-10 sm:pr-14 sm:pt-6">
+                  {/* Top right on larger screens (top left on phones): booking first, then the ways to reach Buks. */}
+                  <div className="flex flex-col gap-4 sm:items-end sm:text-right">
+                    <ul>{link("/book", "Book", "huge")}</ul>
+                    <ul className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] font-semibold uppercase tracking-[-0.01em] sm:text-[20px]">
+                      <li><a href={site.instagramUrl} rel="noopener noreferrer" target="_blank" className="text-white no-underline hover:text-white/55">Instagram</a></li>
+                      <li><a href={`mailto:${site.email}`} className="text-white no-underline hover:text-white/55">Email</a></li>
+                      <li><Link href="/gallery" className="text-white no-underline hover:text-white/55">Client gallery</Link></li>
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-col gap-12 sm:flex-row sm:items-end sm:justify-between">
+                    <ul className="flex flex-col items-end sm:items-start">{mainLinks.map((l) => link(l.href, l.label, "huge"))}</ul>
+                    <ul className="flex flex-col sm:items-end sm:text-right">{sideLinks.map((l) => link(l.href, l.label, "mid"))}</ul>
+                  </div>
+                </nav>
+
+                <p className="mt-8 flex flex-wrap gap-x-5 gap-y-1 text-[11px] font-medium uppercase tracking-[0.02em] text-white/60">
+                  <Link href="/booking-terms" className="text-white/60 no-underline hover:text-white">Booking terms</Link>
+                  <Link href="/privacy" className="text-white/60 no-underline hover:text-white">Privacy</Link>
+                  <span>© Buks Shot It</span>
                 </p>
               </div>
             </div>,
